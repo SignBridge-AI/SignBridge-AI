@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignBridge AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SB</div>
+          <h1>SignBridge AI</h1>
+        </div>
+        <nav class="topnav" aria-label="Primary">
+          <a href="./index.html" class="nav-link active" aria-current="page">Live Detection</a>
+          <a href="./signs.html" class="nav-link">Sign Reference</a>
+        </nav>
+        <div class="topbar-right">
+          <div id="statusPill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="statusText">Loading...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <section class="controls-bar" aria-label="Detection controls">
+        <div class="controls-left">
+          <button id="toggleCamBtn" class="btn btn-primary" disabled>
+            Start Camera
+          </button>
+        </div>
+
+        <div class="controls-right">
+          <label class="switch-pill">
+            <input id="emotionToggle" type="checkbox" checked />
+            <span class="switch-track"></span>
+            <span class="switch-label">Emotion</span>
+          </label>
+          <label class="switch-pill">
+            <input id="signToggle" type="checkbox" checked />
+            <span class="switch-track"></span>
+            <span class="switch-label">Sign Language</span>
+          </label>
+        </div>
+      </section>
+
+      <main class="workspace-grid">
+        <section class="card stage-card">
+          <div class="stage-wrap">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="overlay" width="640" height="480"></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <p class="placeholder-title">Camera Off</p>
+            </div>
+          </div>
+          <div class="stage-footer">
+            <span id="handInfo" class="meta-text">Hands: 0</span>
+            <span id="fpsLabel" class="fps-badge">FPS: 0.0</span>
+          </div>
+        </section>
+
+        <aside class="insights-col">
+          <div class="pred-pair">
+            <div class="card pred-card">
+              <div class="card-head">
+                <h2>Emotion</h2>
+              </div>
+              <div id="emotionValue" class="big-pred emotion">—</div>
+              <div id="emotionConf" class="conf-text">—</div>
+              <div id="emotionCandidates" class="candidates"></div>
+            </div>
+
+            <div class="card pred-card">
+              <div class="card-head">
+                <h2 id="signHeader">Sign Language</h2>
+              </div>
+              <div id="signValue" class="big-pred sign">—</div>
+              <div id="signConf" class="conf-text">—</div>
+              <div id="signCandidates" class="candidates"></div>
+            </div>
+          </div>
+
+          <div class="card spell-card">
+            <div class="card-head">
+              <h2>Spelled Text</h2>
+              <button id="copyBtn" type="button" class="btn btn-ghost btn-sm">Copy</button>
+            </div>
+            <div id="spelledBox" class="spelled-box">—</div>
+            <div class="btn-row">
+              <button id="spaceBtn" type="button" class="btn btn-secondary">Space</button>
+              <button id="backBtn" type="button" class="btn btn-secondary">Backspace</button>
+              <button id="speakBtn" type="button" class="btn btn-secondary">Speak</button>
+              <button id="clearBtn" type="button" class="btn btn-danger">Clear</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

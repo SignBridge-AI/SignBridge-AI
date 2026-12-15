@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignBridge AI — Sign Reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SB</div>
+          <h1>SignBridge AI</h1>
+        </div>
+        <nav class="topnav" aria-label="Primary">
+          <a href="./index.html" class="nav-link">Live Detection</a>
+          <a href="./signs.html" class="nav-link active" aria-current="page">Sign Reference</a>
+        </nav>
+        <div class="topbar-right" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <section class="card signs-section">
+        <div class="signs-header">
+          <h2>Supported Signs (1–9, A–Z)</h2>
+          <input
+            id="signFilterInput"
+            class="search-input"
+            type="search"
+            placeholder="Search..."
+            aria-label="Filter supported signs"
+          />
+        </div>
+        <div id="signsGrid" class="signs-chip-grid"></div>
+      </section>
+    </div>
+
+    <script type="module" src="./signs.js"></script>
+  </body>
+</html>
