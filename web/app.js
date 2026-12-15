@@ -623,7 +623,10 @@ async function init() {
         minFaceDetectionConfidence: 0.5,
         minFacePresenceConfidence: 0.5,
       }),
-      fetch("./models/isl_landmarks_weights.json").then((r) => r.json()),
+      fetch("./models/isl_landmarks_weights.json").then((r) => {
+        if (!r.ok) throw new Error(`Model HTTP ${r.status}`);
+        return r.json();
+      }),
     ]);
 
     state.handLandmarker = handLandmarker;

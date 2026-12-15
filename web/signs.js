@@ -5,6 +5,7 @@ const cardEntries = [];
 async function init() {
   try {
     const res = await fetch("./models/isl_landmarks_weights.json");
+    if (!res.ok) throw new Error(`Model HTTP ${res.status}`);
     const data = await res.json();
     const classes = (data.classes || []).map(String);
 
