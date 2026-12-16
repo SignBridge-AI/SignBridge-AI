@@ -3,7 +3,7 @@
 Real-time hand gesture, Indian Sign Language (1–9, A–Z), and facial emotion recognition running directly in the browser with MediaPipe (`@mediapipe/tasks-vision`).
 
 ## Features
-- **Gestures Mode:** 24 unique hand gestures (`Hello`, `Namaste`, `ThankYou`, `Yes`, `Bad`, `No`, `OK`, `Peace`, `ILoveYou`, `Water`, `Eat`, `Heart`, `Point`, `Four`, `CallMe`, `Promise`, `Later`, `Together`, `Help`, `Great`, `Victory`, `Strong`, `Perfect`, `Same`) plus custom browser-uploaded reference gestures (`localStorage`).
+- **Gestures Mode:** 33 unique hand gestures (`Hello`, `Namaste`, `ThankYou`, `Yes`, `Bad`, `No`, `OK`, `Peace`, `ILoveYou`, `Water`, `Eat`, `Heart`, `Point`, `Four`, `CallMe`, `Promise`, `Later`, `Together`, `Help`, `Great`, `Victory`, `Strong`, `Perfect`, `Same`, `Dislike`, `Chill`, `LoveAll`, `Swear`, `Deal`, `Approve`, `Look`, `Hydrate`, `Wait`) plus custom browser-uploaded reference gestures (`localStorage`).
 - **ISL (1–9, A–Z) Mode:** 35-class 2-hand combined landmark MLP classifier (`isl_landmarks_weights.json`).
 - **Emotion Detection:** Facial emotion classification (`angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise`) via MediaPipe `FaceLandmarker` blendshapes.
 
