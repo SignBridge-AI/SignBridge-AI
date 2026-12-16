@@ -311,8 +311,8 @@ addGestureForm?.addEventListener("submit", async (e) => {
 async function init() {
   try {
     const [gesturesRes, islRes] = await Promise.all([
-      fetch("./models/gestures.json").then((r) => (r.ok ? r.json() : { gestures: [] })),
-      fetch("./models/isl_landmarks_weights.json"),
+      fetch("./models/gestures.json?v=2").then((r) => (r.ok ? r.json() : { gestures: [] })),
+      fetch("./models/isl_landmarks_weights.json?v=2"),
     ]);
     if (!islRes.ok) throw new Error(`Model HTTP ${islRes.status}`);
     const islData = await islRes.json();
