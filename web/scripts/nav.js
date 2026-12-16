@@ -70,3 +70,66 @@ window.addEventListener("resize", () => {
     setMenuOpen(false);
   }
 });
+
+// Smooth, flash-free scroll reveals for below-the-fold blocks on Home & About
+function initBlockReveals() {
+  if (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    !("IntersectionObserver" in window)
+  ) {
+    return;
+  }
+
+  const groups = [
+    [".features-grid .feature-card"],
+    [".steps-grid .step-card"],
+    [".about-grid .about-card"],
+    [".section-head", ".dev-card", ".cta-banner"],
+  ];
+
+  const targets = [];
+  const foldY = window.innerHeight * 0.94;
+
+  for (const selectors of groups) {
+    const matched = [];
+    for (const sel of selectors) {
+      matched.push(...document.querySelectorAll(sel));
+    }
+    let delayIdx = 0;
+    for (const el of matched) {
+      // Never hide blocks already visible above the initial viewport fold
+      if (el.getBoundingClientRect().top <= foldY) continue;
+      el.classList.add("scroll-reveal");
+      if (matched.length > 1) {
+        el.style.setProperty("--reveal-delay", `${Math.min(delayIdx, 3) * 55}ms`);
+        delayIdx += 1;
+      }
+      targets.push(el);
+    }
+  }
+
+  if (targets.length === 0) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        el.classList.add("is-visible");
+        setTimeout(() => el.classList.add("is-settled"), 620);
+        observer.unobserve(el);
+      }
+    },
+    { threshold: 0.04, rootMargin: "0px 0px -10px 0px" }
+  );
+
+  for (const el of targets) {
+    observer.observe(el);
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initBlockReveals, { once: true });
+} else {
+  initBlockReveals();
+}

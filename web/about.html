@@ -135,19 +135,18 @@
                 <path d="M8 20h8M12 18v2" stroke-linecap="round" />
               </svg>
             </div>
-            <h3>Project Architecture</h3>
+            <h3>How SignBridge AI Works</h3>
           </div>
           <p>
-            SignBridge AI runs MediaPipe <code>HandLandmarker</code> (21 keypoints per hand) and
-            <code>FaceLandmarker</code> (blendshape expression scoring) completely client-side via WebAssembly
-            and WebGL—keeping webcam video private on your device.
+            SignBridge AI uses your camera to read hand signs and facial expressions in real time—helping
+            turn everyday gestures and Indian Sign Language into clear on-screen text and spoken words.
           </p>
           <div class="skill-chips">
-            <span class="skill-chip">MediaPipe Vision</span>
-            <span class="skill-chip">156-D ISL MLP</span>
-            <span class="skill-chip">Landmark Template Matching</span>
-            <span class="skill-chip">Face Blendshapes</span>
-            <span class="skill-chip">Web Speech API</span>
+            <span class="skill-chip">Live Hand Tracking</span>
+            <span class="skill-chip">50 Everyday Gestures</span>
+            <span class="skill-chip">35 ISL Signs (1–9, A–Z)</span>
+            <span class="skill-chip">7 Facial Emotions</span>
+            <span class="skill-chip">Voice Readout</span>
           </div>
         </article>
 
@@ -158,17 +157,13 @@
                 <path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6m0 0V5a2 2 0 00-4 0v9m0 0l-1.4-1.4a2 2 0 00-2.8 2.8l4.5 4.5A4 4 0 009.1 21H15a5 5 0 005-5v-5a2 2 0 00-2-2z" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-            <h3>What It Recognizes</h3>
+            <h3>Key Features</h3>
           </div>
-          <p>
-            Combines <strong>50 unique studio hand gestures</strong> (including 2-hand Namaste,
-            Heart, Together, Help, Great, Victory), <strong>35 Indian Sign Language signs (1–9, A–Z)</strong>,
-            <strong>7 facial emotions</strong>, and browser-saved custom gesture uploads.
-          </p>
-          <div class="hero-actions">
-            <a href="./detect.html" class="btn btn-primary btn-sm hero-cta">Open Live Detection</a>
-            <a href="./signs.html" class="btn btn-secondary btn-sm hero-cta">Explore Sign Reference</a>
-          </div>
+          <ul class="about-list">
+            <li><strong>Everyday Signs &amp; ISL:</strong> Switch smoothly between 50 common 1- and 2-hand gestures (like Hello, Namaste, ThankYou, Heart, Help) and Indian Sign Language letters and numbers.</li>
+            <li><strong>Smart Sentence Builder:</strong> Hold a sign briefly to type it into words, copy your message in one tap, or listen to it read aloud.</li>
+            <li><strong>Custom Sign Uploads:</strong> Add a photo of your own hand gesture in Sign Reference and start using it right away in Live Detection.</li>
+          </ul>
         </article>
 
         <article class="card about-card">
@@ -179,12 +174,12 @@
                 <path d="M9.5 12.2l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-            <h3>Recognition Pipeline &amp; Privacy</h3>
+            <h3>Built for Privacy &amp; Ease</h3>
           </div>
           <ul class="about-list">
-            <li><strong>Pose-Invariant Features:</strong> Converts 21 3D hand landmarks into a scale-, translation-, and orientation-normalized 78-D vector with 15 joint-bend angles.</li>
-            <li><strong>Dual Recognition Modes:</strong> Runs 156-D MLP classification for 2-hand ISL signs and geometric RBF similarity for 1- or 2-hand gestures.</li>
-            <li><strong>On-Device Privacy &amp; Custom Uploads:</strong> Every webcam frame processes locally in your browser with zero server video uploads, and custom hand photos uploaded on Sign Reference save to <code>localStorage</code> for instant detection and speech output.</li>
+            <li><strong>100% Private Camera Use:</strong> Everything runs right inside your browser—your video is never uploaded, stored, or sent anywhere.</li>
+            <li><strong>Instant Access:</strong> Works directly on phone and desktop browsers with no downloads, installs, or sign-up required.</li>
+            <li><strong>Visual Learning Guide:</strong> Browse the full Sign Reference gallery anytime to view hand positions and practice new signs at your own pace.</li>
           </ul>
         </article>
       </section>
