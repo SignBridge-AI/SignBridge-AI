@@ -1,28 +1,19 @@
 # SignBridge AI
 
-Clone the project: [chinni-d/SignBridge-AI](https://github.com/chinni-d/SignBridge-AI)
+Real-time hand gesture, Indian Sign Language (1–9, A–Z), and facial emotion recognition running directly in the browser with MediaPipe (`@mediapipe/tasks-vision`).
 
-```bash
-git clone --recurse-submodules https://github.com/chinni-d/SignBridge-AI.git
-cd SignBridge-AI
-```
+## Features
+- **Gestures Mode:** 24 unique hand gestures (`Hello`, `Namaste`, `ThankYou`, `Yes`, `Bad`, `No`, `OK`, `Peace`, `ILoveYou`, `Water`, `Eat`, `Heart`, `Point`, `Four`, `CallMe`, `Promise`, `Later`, `Together`, `Help`, `Great`, `Victory`, `Strong`, `Perfect`, `Same`) plus custom browser-uploaded reference gestures (`localStorage`).
+- **ISL (1–9, A–Z) Mode:** 35-class 2-hand combined landmark MLP classifier (`isl_landmarks_weights.json`).
+- **Emotion Detection:** Facial emotion classification (`angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise`) via MediaPipe `FaceLandmarker` blendshapes.
 
-## Emotion detection
+## Structure
+- `web/index.html`, `web/signs.html` — Application pages and static root config (`vercel.json`, `favicon.ico`, `site.webmanifest`)
+- `web/scripts/` — Client-side ES modules (`app.js`, `signs.js`, `hand-features.js`)
+- `web/css/` — Stylesheets (`styles.css`)
+- `web/assets/` — Reference hand photos (`gestures/`, `isl_signs/`) and app icons (`favicons/`)
+- `web/models/` — Landmark classification models and templates (`gestures.json`, `isl_landmarks_weights.json`)
+- `vercel.json` — Root Vercel deployment configuration serving `web/`
 
-Run:
-
-```bash
-python app.py
-```
-
-Press **Q** in the webcam window to quit.
-
-## Sign-language detection
-
-Run:
-
-```bash
-python -m streamlit run sign_app.py
-```
-
-Use **Live** for webcam detection or **Upload** to test a video.
+## Run Locally
+Serve the project with any static server (e.g. VS Code Live Server or `npx serve web`) and open `web/index.html`.

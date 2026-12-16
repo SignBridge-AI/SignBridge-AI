@@ -1,36 +1,10 @@
-# Python environments and caches
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Local data, uploads, and generated outputs
-/data/
-/dataset_videos/
-/recordings/
-/uploads/
-/outputs/
-/runs/
-/checkpoints/
-
-# Model artifacts; keep the small runtime emotion checkpoint
-*.pt
-*.pth
-*.ckpt
-!/emotion_final.pth
-
-# Local configuration and secrets
+# Environment & Secrets
 .env
 .env.*
 !.env.example
-.streamlit/secrets.toml
+
+# Vercel & Cache
+.vercel/
 
 # OS files
 .DS_Store

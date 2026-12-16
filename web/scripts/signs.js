@@ -204,7 +204,7 @@ async function init() {
     const classes = (islData.classes || []).map(String);
     signsGrid.innerHTML = "";
     for (const label of classes) {
-      const card = makeCard(label, `./isl_signs/${encodeURIComponent(label)}.png`);
+      const card = makeCard(label, `./assets/isl_signs/${encodeURIComponent(label)}.png`);
       signsGrid.appendChild(card);
       cardEntries.push({ label: label.toLowerCase(), card, group: "isl" });
     }
