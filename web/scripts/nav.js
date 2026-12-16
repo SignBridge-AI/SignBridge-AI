@@ -1,7 +1,7 @@
 const menuBtn = document.getElementById("mobileMenuBtn");
 const drawer = document.getElementById("mobileNavDrawer");
 const backdrop = document.getElementById("mobileNavBackdrop");
-const footerYear = document.getElementById("footerYear");
+const footerYear = document.querySelector("#footerYear");
 let closeTimer = null;
 
 if (footerYear) {
