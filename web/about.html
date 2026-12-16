@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignBridge AI — About Project &amp; Developer</title>
+    <meta
+      name="description"
+      content="About SignBridge AI and developer Varsha A — AI/ML Engineer & Data Scientist specializing in Computer Vision and Generative AI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="manifest" href="./site.webmanifest" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./index.html" class="brand">
+          <h1>SignBridge AI</h1>
+        </a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="./index.html" class="nav-link">Home</a>
+          <a href="./detect.html" class="nav-link">Live Detection</a>
+          <a href="./signs.html" class="nav-link">Sign Reference</a>
+          <a href="./about.html" class="nav-link active" aria-current="page">About</a>
+        </nav>
+        <div class="topbar-right">
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+        <a href="./index.html" class="mobile-nav-link">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="mobile-nav-copy">
+            <span class="mobile-nav-title">Home</span>
+            <span class="mobile-nav-sub">Overview &amp; quick start</span>
+          </span>
+        </a>
+        <a href="./detect.html" class="mobile-nav-link">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="mobile-nav-copy">
+            <span class="mobile-nav-title">Live Detection</span>
+            <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+          </span>
+        </a>
+        <a href="./signs.html" class="mobile-nav-link">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+          </span>
+          <span class="mobile-nav-copy">
+            <span class="mobile-nav-title">Sign Reference</span>
+            <span class="mobile-nav-sub">24 gestures &amp; 35 ISL signs</span>
+          </span>
+        </a>
+        <a href="./about.html" class="mobile-nav-link active" aria-current="page">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="mobile-nav-copy">
+            <span class="mobile-nav-title">About</span>
+            <span class="mobile-nav-sub">Project stack &amp; developer</span>
+          </span>
+        </a>
+      </nav>
+    </header>
+    <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+    <main class="landing-shell about-shell">
+      <section class="about-hero">
+        <span class="hero-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          Accessibility &amp; Computer Vision
+        </span>
+        <h2 class="hero-title">
+          About <span class="hero-accent">SignBridge AI</span> &amp; Its Creator
+        </h2>
+        <p class="hero-subtitle">
+          Built to make sign language, everyday gestures, and facial emotion translation accessible
+          directly inside any modern web browser with zero server video uploads.
+        </p>
+      </section>
+
+      <section class="about-grid" aria-label="Project overview">
+        <article class="card about-card">
+          <h3>Project Architecture</h3>
+          <p>
+            SignBridge AI runs MediaPipe <code>HandLandmarker</code> (21 keypoints per hand) and
+            <code>FaceLandmarker</code> (blendshape expression scoring) completely client-side via WebAssembly
+            and WebGL—keeping webcam video private on your device.
+          </p>
+          <div class="skill-chips">
+            <span class="skill-chip">MediaPipe Vision</span>
+            <span class="skill-chip">156-D ISL MLP</span>
+            <span class="skill-chip">Landmark Template Matching</span>
+            <span class="skill-chip">Web Speech API</span>
+            <span class="skill-chip">Static Vercel Edge</span>
+          </div>
+        </article>
+
+        <article class="card about-card">
+          <h3>What It Recognizes</h3>
+          <p>
+            Combines <strong>24 unique studio hand gestures</strong> (including 2-hand Namaste,
+            Heart, Together, Help, Great, Victory), <strong>35 Indian Sign Language signs (1–9, A–Z)</strong>,
+            <strong>7 facial emotions</strong>, and browser-saved custom gesture uploads.
+          </p>
+          <div class="hero-actions">
+            <a href="./detect.html" class="btn btn-primary btn-sm hero-cta">Open Live Detection</a>
+            <a href="./signs.html" class="btn btn-secondary btn-sm hero-cta">Explore Sign Reference</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="card dev-card dev-card-compact" aria-labelledby="devHeading">
+        <div class="dev-card-header">
+          <div class="dev-heading-row">
+            <svg class="dev-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 00-3-3.87" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <h3 id="devHeading" class="dev-card-title">Meet the Developer</h3>
+          </div>
+          <p class="dev-card-subtitle">The creator behind SignBridge AI</p>
+        </div>
+
+        <div class="dev-showcase-body">
+          <img
+            src="./assets/developer.jpg"
+            alt="Varsha A — AI/ML Engineer & Data Scientist"
+            class="dev-photo"
+            width="148"
+            height="148"
+          />
+
+          <div class="dev-content">
+            <p class="dev-bio-line">
+              Hi! I'm <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="dev-name-accent">Varsha A</a>,
+              the developer behind SignBridge AI. I'm passionate about building accessible AI and Computer Vision applications that are useful, user-friendly, and impactful.
+            </p>
+            <p class="dev-bio-line">
+              With experience in machine learning, Computer Vision, and Generative AI, I enjoy building practical intelligent systems. This project brings real-time sign language, gesture, and emotion recognition straight to the browser.
+            </p>
+
+            <div class="dev-icon-actions" aria-label="Developer links">
+              <a
+                href="https://www.varshaa.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-sm dev-link-btn"
+              >
+                <span>Portfolio</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M15 3h6v6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M10 14L21 3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+
+              <a
+                href="https://github.com/varshh-hub"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-sm dev-icon-btn"
+                aria-label="GitHub"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/varsha-a-4038ab290/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-sm dev-icon-btn"
+                aria-label="LinkedIn"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+              </a>
+
+              <a
+                href="mailto:varshhhh6@gmail.com"
+                class="btn btn-secondary btn-sm dev-icon-btn"
+                aria-label="Email varshhhh6@gmail.com"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card cta-banner">
+        <div>
+          <h3>Ready to Try SignBridge AI?</h3>
+          <p>Start live webcam detection or inspect all 59 built-in visual references.</p>
+        </div>
+        <div class="hero-actions">
+          <a href="./detect.html" class="btn btn-primary hero-cta">Start Detection</a>
+          <a href="./signs.html" class="btn btn-ghost hero-cta">View Sign Reference</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>SignBridge AI · Built by <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-author">Varsha A</a></span>
+        <div class="footer-links">
+          <a href="./index.html">Home</a>
+          <a href="./detect.html">Live Detection</a>
+          <a href="./signs.html">Sign Reference</a>
+          <a href="./about.html">About</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./scripts/nav.js"></script>
+  </body>
+</html>

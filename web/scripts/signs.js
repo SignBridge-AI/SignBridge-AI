@@ -14,46 +14,130 @@ const signFilterInput = document.getElementById("signFilterInput");
 const addGestureForm = document.getElementById("addGestureForm");
 const gestureNameInput = document.getElementById("gestureNameInput");
 const gestureFileInput = document.getElementById("gestureFileInput");
+const gestureFileName = document.getElementById("gestureFileName");
 const addGestureBtn = document.getElementById("addGestureBtn");
 const gestureFormMsg = document.getElementById("gestureFormMsg");
+const previewDialog = document.getElementById("signPreviewDialog");
+const dialogTitle = document.getElementById("dialogTitle");
+const dialogBadge = document.getElementById("dialogBadge");
+const dialogImg = document.getElementById("dialogImg");
+const dialogDesc = document.getElementById("dialogDesc");
+const dialogCloseBtn = document.getElementById("dialogCloseBtn");
+const dialogPrevBtn = document.getElementById("dialogPrevBtn");
+const dialogNextBtn = document.getElementById("dialogNextBtn");
 
 let builtinGestures = [];
 let customGestures = loadCustomGestures();
 let imageLandmarker = null;
+let activePreviewIndex = -1;
 const cardEntries = [];
+
+function getVisibleEntries() {
+  return cardEntries.filter((e) => !e.card.hidden);
+}
+
+function showPreviewEntry(entry) {
+  if (!previewDialog || !entry) return;
+  const visible = getVisibleEntries();
+  activePreviewIndex = visible.indexOf(entry);
+
+  dialogTitle.textContent = entry.displayName;
+  dialogBadge.textContent = entry.badge;
+  dialogImg.src = entry.imgSrc;
+  dialogImg.alt = `${entry.displayName} reference sign`;
+  dialogDesc.textContent = entry.desc || "";
+  dialogDesc.hidden = !entry.desc;
+
+  if (dialogPrevBtn) dialogPrevBtn.disabled = visible.length <= 1;
+  if (dialogNextBtn) dialogNextBtn.disabled = visible.length <= 1;
+
+  if (!previewDialog.open) {
+    previewDialog.showModal();
+  }
+}
+
+function stepPreview(delta) {
+  const visible = getVisibleEntries();
+  if (visible.length === 0) return;
+  const nextIdx = (activePreviewIndex + delta + visible.length) % visible.length;
+  showPreviewEntry(visible[nextIdx]);
+}
+
+dialogCloseBtn?.addEventListener("click", () => previewDialog?.close());
+dialogPrevBtn?.addEventListener("click", () => stepPreview(-1));
+dialogNextBtn?.addEventListener("click", () => stepPreview(1));
+
+previewDialog?.addEventListener("click", (e) => {
+  if (e.target === previewDialog) {
+    previewDialog.close();
+  }
+});
+
+previewDialog?.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    stepPreview(-1);
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    stepPreview(1);
+  }
+});
 
 function setFormMsg(text, kind = "") {
   gestureFormMsg.textContent = text;
   gestureFormMsg.className = `form-msg ${kind}`.trim();
 }
 
-function makeCard(label, imgSrc, isCustom = false, onRemove = null) {
+function makeCard(item, isCustom = false, onRemove = null) {
+  const { displayName, imgSrc, badge, desc } = item;
   const card = document.createElement("div");
   card.className = "sign-chip";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", `Preview ${displayName}`);
 
   if (isCustom && onRemove) {
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "chip-delete-btn";
     delBtn.textContent = "×";
-    delBtn.title = `Remove ${label}`;
-    delBtn.setAttribute("aria-label", `Remove ${label}`);
-    delBtn.addEventListener("click", onRemove);
+    delBtn.setAttribute("aria-label", `Remove ${displayName}`);
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onRemove();
+    });
     card.appendChild(delBtn);
   }
 
   const img = document.createElement("img");
   img.className = "sign-chip-img";
   img.src = imgSrc;
-  img.alt = `Sign ${label}`;
+  img.alt = `Sign ${displayName}`;
   img.loading = "lazy";
 
   const caption = document.createElement("span");
   caption.className = "sign-chip-label";
-  caption.textContent = label;
+  caption.textContent = displayName;
 
   card.append(img, caption);
-  return card;
+
+  const entry = {
+    label: displayName.toLowerCase(),
+    displayName,
+    imgSrc,
+    badge,
+    desc,
+    card,
+  };
+  card.addEventListener("click", () => showPreviewEntry(entry));
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      showPreviewEntry(entry);
+    }
+  });
+
+  return entry;
 }
 
 function applyFilter() {
@@ -70,19 +154,39 @@ function renderGestures() {
   gesturesGrid.innerHTML = "";
 
   for (const g of builtinGestures) {
-    const card = makeCard(g.name, g.image, false, null);
-    gesturesGrid.appendChild(card);
-    cardEntries.push({ label: g.name.toLowerCase(), card, group: "gesture" });
+    const entry = makeCard(
+      {
+        displayName: g.name,
+        imgSrc: g.image,
+        badge: g.handsCount === 2 ? "2-Hand Gesture" : "1-Hand Gesture",
+        desc: g.description || "",
+      },
+      false,
+      null
+    );
+    entry.group = "gesture";
+    gesturesGrid.appendChild(entry.card);
+    cardEntries.push(entry);
   }
 
   customGestures.forEach((g, idx) => {
-    const card = makeCard(g.name, g.image, true, () => {
-      customGestures.splice(idx, 1);
-      saveCustomGestures(customGestures);
-      renderGestures();
-    });
-    gesturesGrid.appendChild(card);
-    cardEntries.push({ label: g.name.toLowerCase(), card, group: "gesture" });
+    const entry = makeCard(
+      {
+        displayName: g.name,
+        imgSrc: g.image,
+        badge: "Custom Gesture",
+        desc: `${g.handsCount === 2 ? "2-hand" : "1-hand"} custom reference saved in browser`,
+      },
+      true,
+      () => {
+        customGestures.splice(idx, 1);
+        saveCustomGestures(customGestures);
+        renderGestures();
+      }
+    );
+    entry.group = "gesture";
+    gesturesGrid.appendChild(entry.card);
+    cardEntries.push(entry);
   });
 
   applyFilter();
@@ -143,11 +247,25 @@ function loadImageToCanvas(file, maxSize = 320) {
   });
 }
 
+gestureFileInput?.addEventListener("change", () => {
+  const f = gestureFileInput.files?.[0];
+  if (gestureFileName) {
+    gestureFileName.textContent = f ? f.name : "Choose hand photo...";
+  }
+});
+
 addGestureForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const rawName = gestureNameInput.value.trim();
   const file = gestureFileInput.files?.[0];
-  if (!rawName || !file) return;
+  if (!rawName) {
+    setFormMsg("Enter a gesture name", "error");
+    return;
+  }
+  if (!file) {
+    setFormMsg("Select a hand photo first", "error");
+    return;
+  }
 
   addGestureBtn.disabled = true;
   setFormMsg("Detecting hand...");
@@ -181,6 +299,7 @@ addGestureForm?.addEventListener("submit", async (e) => {
     saveCustomGestures(customGestures);
     renderGestures();
     addGestureForm.reset();
+    if (gestureFileName) gestureFileName.textContent = "Choose hand photo...";
     setFormMsg(`Added "${rawName}" (${tmpl.handsCount}-hand)`, "ok");
   } catch (err) {
     setFormMsg(err.message || "Failed to process image", "error");
@@ -204,9 +323,15 @@ async function init() {
     const classes = (islData.classes || []).map(String);
     signsGrid.innerHTML = "";
     for (const label of classes) {
-      const card = makeCard(label, `./assets/isl_signs/${encodeURIComponent(label)}.png`);
-      signsGrid.appendChild(card);
-      cardEntries.push({ label: label.toLowerCase(), card, group: "isl" });
+      const entry = makeCard({
+        displayName: label,
+        imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.png`,
+        badge: "ISL Sign",
+        desc: "Indian Sign Language (2-Hand Combined)",
+      });
+      entry.group = "isl";
+      signsGrid.appendChild(entry.card);
+      cardEntries.push(entry);
     }
   } catch (err) {
     signsGrid.textContent = `Failed to load signs: ${err.message}`;

@@ -8,8 +8,10 @@ Real-time hand gesture, Indian Sign Language (1–9, A–Z), and facial emotion 
 - **Emotion Detection:** Facial emotion classification (`angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise`) via MediaPipe `FaceLandmarker` blendshapes.
 
 ## Structure
-- `web/index.html`, `web/signs.html` — Application pages and static root config (`vercel.json`, `favicon.ico`, `site.webmanifest`)
-- `web/scripts/` — Client-side ES modules (`app.js`, `signs.js`, `hand-features.js`)
+- `web/index.html` — Landing page overview and quick launch
+- `web/detect.html` — Live webcam detection (`scripts/app.js`)
+- `web/signs.html` — Sign & gesture reference gallery (`scripts/signs.js`)
+- `web/scripts/` — Client-side ES modules (`app.js`, `signs.js`, `hand-features.js`, `nav.js`)
 - `web/css/` — Stylesheets (`styles.css`)
 - `web/assets/` — Reference hand photos (`gestures/`, `isl_signs/`) and app icons (`favicons/`)
 - `web/models/` — Landmark classification models and templates (`gestures.json`, `isl_landmarks_weights.json`)
