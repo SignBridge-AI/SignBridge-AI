@@ -722,11 +722,11 @@ async function init() {
         minFaceDetectionConfidence: 0.5,
         minFacePresenceConfidence: 0.5,
       }),
-      fetch("./models/isl_landmarks_weights.json?v=4").then((r) => {
+      fetch("./models/isl_landmarks_weights.json?v=5").then((r) => {
         if (!r.ok) throw new Error(`Model HTTP ${r.status}`);
         return r.json();
       }),
-      fetch("./models/gestures.json?v=4")
+      fetch("./models/gestures.json?v=5")
         .then((r) => (r.ok ? r.json() : { gestures: [] }))
         .catch(() => ({ gestures: [] })),
     ]);
