@@ -77,18 +77,27 @@ body {
   justify-self: start;
 }
 
-.brand-mark {
+.brand-mark,
+.brand-logo {
   width: 40px;
   height: 40px;
   border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  flex-shrink: 0;
+}
+
+.brand-mark {
   background: linear-gradient(135deg, #2563eb, #4f46e5);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.95rem;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-  flex-shrink: 0;
+}
+
+.brand-logo {
+  display: block;
+  object-fit: cover;
 }
 
 .brand-title-row {

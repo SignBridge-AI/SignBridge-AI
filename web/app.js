@@ -271,10 +271,23 @@ function gestureSim78(v1, v2) {
   return Math.exp(-8.5 * dist * dist);
 }
 
-/** Matches live 1- or 2-hand landmarks against stored static gesture templates. */
+function passesDirectionCheck(hand, requireDir) {
+  if (!requireDir) return true;
+  const scale = Math.max(
+    0.03,
+    Math.hypot(hand.lms[9].x - hand.lms[0].x, hand.lms[9].y - hand.lms[0].y)
+  );
+  const dyThumb = hand.lms[4].y - hand.lms[2].y;
+  if (requireDir === "up") return dyThumb < -0.1 * scale;
+  if (requireDir === "down") return dyThumb > 0.1 * scale;
+  return true;
+}
+
+/** Matches live 1- or 2-hand landmarks against stored static and combo gesture templates. */
 function matchGestures(validHands, gesturesList, width, height) {
   const scores = [];
   const sortedHands = [...validHands].sort((a, b) => a.wristX - b.wristX);
+  const perHandScores = sortedHands.map(() => new Map());
 
   let liveWristDist = 0;
   if (sortedHands.length >= 2) {
@@ -305,17 +318,41 @@ function matchGestures(validHands, gesturesList, width, height) {
           : 1.0;
       prob = Math.max(sDirect, sSwapped) * wristPenalty;
     } else if (tmpl.handsCount === 1 && tmpl.vec78) {
-      for (const hand of sortedHands) {
+      sortedHands.forEach((hand, hIdx) => {
+        if (!passesDirectionCheck(hand, tmpl.requireDir)) {
+          perHandScores[hIdx].set(tmpl.name, 0);
+          return;
+        }
         const s1 = gestureSim78(hand.vec78, tmpl.vec78);
         const s2 = gestureSim78(hand.vec78Flipped, tmpl.vec78);
-        prob = Math.max(prob, s1, s2);
-      }
+        const handScore = Math.max(s1, s2);
+        perHandScores[hIdx].set(tmpl.name, handScore);
+        if (handScore > prob) prob = handScore;
+      });
       if (sortedHands.length >= 2) {
         prob *= 0.85;
       }
     }
     if (prob > 0) {
       scores.push({ label: tmpl.name, prob });
+    }
+  }
+
+  if (sortedHands.length >= 2) {
+    for (const tmpl of gesturesList) {
+      if (!Array.isArray(tmpl.comboPair) || tmpl.comboPair.length !== 2) continue;
+      const [leftName, rightName] = tmpl.comboPair;
+      const a0 = perHandScores[0].get(leftName) || 0;
+      const b1 = perHandScores[1].get(rightName) || 0;
+      const a1 = perHandScores[1].get(leftName) || 0;
+      const b0 = perHandScores[0].get(rightName) || 0;
+
+      const sFwd = Math.min(a0, b1) >= 0.72 ? Math.min(0.99, 0.5 * (a0 + b1) + 0.05) : 0;
+      const sRev = Math.min(a1, b0) >= 0.72 ? Math.min(0.99, 0.5 * (a1 + b0) + 0.05) : 0;
+      const comboProb = Math.max(sFwd, sRev);
+      if (comboProb > 0) {
+        scores.push({ label: tmpl.name, prob: comboProb });
+      }
     }
   }
 

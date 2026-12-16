@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SignBridge AI</title>
+    <title>SignBridge AI — Live Sign, Gesture &amp; Emotion Detection</title>
+    <meta
+      name="description"
+      content="Real-time Indian Sign Language, hand gesture, and facial emotion detection in the browser."
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,12 +15,23 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="manifest" href="./site.webmanifest" />
   </head>
   <body>
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">SB</div>
+          <img
+            src="./apple-touch-icon.png"
+            alt=""
+            class="brand-logo"
+            width="40"
+            height="40"
+          />
           <h1>SignBridge AI</h1>
         </div>
         <nav class="topnav" aria-label="Primary">
@@ -67,7 +82,7 @@
                 </span>
                 <span class="option-copy">
                   <span class="option-title">Gestures</span>
-                  <span class="option-desc">Hello, Namaste, Heart, Water &amp; more</span>
+                  <span class="option-desc">24 unique gestures (Hello, CallMe, Great &amp; more)</span>
                 </span>
                 <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round"/>
