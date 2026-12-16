@@ -30,14 +30,42 @@
     <div class="app-shell">
       <section class="card signs-section">
         <div class="signs-header">
-          <h2>Supported Signs (1–9, A–Z)</h2>
+          <h2>Gestures</h2>
           <input
             id="signFilterInput"
             class="search-input"
             type="search"
             placeholder="Search..."
-            aria-label="Filter supported signs"
+            aria-label="Filter signs and gestures"
           />
+        </div>
+        <form id="addGestureForm" class="gesture-form">
+          <input
+            id="gestureNameInput"
+            class="text-input"
+            type="text"
+            maxlength="24"
+            placeholder="Gesture name (e.g. Stop, Good)"
+            required
+          />
+          <input
+            id="gestureFileInput"
+            class="file-input"
+            type="file"
+            accept="image/*"
+            required
+          />
+          <button id="addGestureBtn" type="submit" class="btn btn-primary btn-sm">
+            Add Gesture
+          </button>
+          <span id="gestureFormMsg" class="form-msg" role="status"></span>
+        </form>
+        <div id="gesturesGrid" class="signs-chip-grid"></div>
+      </section>
+
+      <section class="card signs-section">
+        <div class="signs-header">
+          <h2>Supported Signs (1–9, A–Z)</h2>
         </div>
         <div id="signsGrid" class="signs-chip-grid"></div>
       </section>

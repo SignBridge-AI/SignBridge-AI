@@ -3,6 +3,11 @@ import {
   FaceLandmarker,
   HandLandmarker,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm";
+import {
+  CUSTOM_GESTURES_KEY,
+  extractSingleHand78,
+  loadCustomGestures,
+} from "./hand-features.js";
 
 const EMOTION_CLASSES = [
   "angry",
@@ -27,8 +32,12 @@ const els = {
   statusPill: document.getElementById("statusPill"),
   statusText: document.getElementById("statusText"),
   toggleCamBtn: document.getElementById("toggleCamBtn"),
+  modeDropdown: document.getElementById("modeDropdown"),
+  modeDropdownTrigger: document.getElementById("modeDropdownTrigger"),
+  modeTriggerIcon: document.getElementById("modeTriggerIcon"),
+  modeTriggerLabel: document.getElementById("modeTriggerLabel"),
+  modeDropdownMenu: document.getElementById("modeDropdownMenu"),
   emotionToggle: document.getElementById("emotionToggle"),
-  signToggle: document.getElementById("signToggle"),
   video: document.getElementById("webcam"),
   canvas: document.getElementById("overlay"),
   cameraPlaceholder: document.getElementById("cameraPlaceholder"),
@@ -106,12 +115,17 @@ class WordSpellBuffer {
         this.addSpace();
       } else if (label === "del") {
         this.backspace();
+      } else if (label.length > 1) {
+        if (this.text.length > 0 && !this.text.endsWith(" ")) {
+          this.text += " ";
+        }
+        this.text += `${label} `;
       } else {
         this.text += label;
       }
       this.lastCommitted = label;
-      if (this.text.length > 64) {
-        this.text = this.text.slice(-64);
+      if (this.text.length > 120) {
+        this.text = this.text.slice(-120);
       }
     }
     return this.text;
@@ -122,7 +136,9 @@ const state = {
   handLandmarker: null,
   faceLandmarker: null,
   models: {},
-  mode: "isl",
+  builtinGestures: [],
+  customGestures: [],
+  mode: document.querySelector("#modeDropdownMenu .dropdown-option.active")?.dataset.mode || "gestures",
   running: false,
   stream: null,
   rafId: 0,
@@ -209,69 +225,102 @@ function prepareWeightBundle(raw) {
   };
 }
 
-function calcAngle3D(a, b, c) {
-  const bax = a[0] - b[0];
-  const bay = a[1] - b[1];
-  const baz = a[2] - b[2];
-  const bcx = c[0] - b[0];
-  const bcy = c[1] - b[1];
-  const bcz = c[2] - b[2];
-  const dot = bax * bcx + bay * bcy + baz * bcz;
-  const normA = Math.hypot(bax, bay, baz);
-  const normC = Math.hypot(bcx, bcy, bcz);
-  const cosVal = Math.max(-1, Math.min(1, dot / (normA * normC + 1e-6)));
-  return (Math.acos(cosVal) * 180) / Math.PI / 180.0;
-}
-
-function extractSingleHand78(landmarks, width, height, handedness, applyMirror, isIslMode) {
-  const pts = landmarks.map((lm) => [lm.x * width, lm.y * height, lm.z * width]);
-
-  if (applyMirror && handedness === "Left") {
-    const wristX = pts[0][0];
-    for (let i = 0; i < pts.length; i += 1) {
-      pts[i][0] = wristX - (pts[i][0] - wristX);
-    }
+function extractGestureExtra(vec78) {
+  const tips = [4, 8, 12, 16, 20];
+  const out = new Float32Array(9);
+  for (let i = 0; i < tips.length; i += 1) {
+    const t = tips[i] * 3;
+    out[i] = Math.hypot(vec78[t], vec78[t + 1]);
   }
-
-  const wx = pts[0][0];
-  const wy = pts[0][1];
-  const wz = pts[0][2];
-  const centered = pts.map(([x, y, z]) => [x - wx, y - wy, z - wz]);
-
-  let scale = Math.hypot(centered[9][0], centered[9][1]);
-  if (scale < 1e-4) scale = 1.0;
-  const scaled = centered.map(([x, y, z]) => [x / scale, y / scale, z / scale]);
-
-  const angle = Math.atan2(scaled[9][0], -scaled[9][1]);
-  const cosA = Math.cos(angle);
-  const sinA = Math.sin(angle);
-
-  const out = new Float32Array(78);
-  for (let i = 0; i < 21; i += 1) {
-    const sx = scaled[i][0];
-    const sy = scaled[i][1];
-    if (isIslMode) {
-      out[i * 3 + 0] = sx * cosA + sy * sinA;
-      out[i * 3 + 1] = -sx * sinA + sy * cosA;
-    } else {
-      out[i * 3 + 0] = sx * cosA - sy * sinA;
-      out[i * 3 + 1] = sx * sinA + sy * cosA;
-    }
-    out[i * 3 + 2] = scaled[i][2];
-  }
-
-  const triples = [
-    [0, 1, 2], [1, 2, 3], [2, 3, 4],
-    [0, 5, 6], [5, 6, 7], [6, 7, 8],
-    [0, 9, 10], [9, 10, 11], [10, 11, 12],
-    [0, 13, 14], [13, 14, 15], [14, 15, 16],
-    [0, 17, 18], [17, 18, 19], [18, 19, 20],
-  ];
-  for (let t = 0; t < triples.length; t += 1) {
-    const [a, b, c] = triples[t];
-    out[63 + t] = calcAngle3D(pts[a], pts[b], pts[c]);
+  out[5] = Math.hypot(vec78[12] - vec78[24], vec78[13] - vec78[25]) * 1.5;
+  for (let i = 0; i < 3; i += 1) {
+    const a = tips[i + 1] * 3;
+    const b = tips[i + 2] * 3;
+    out[6 + i] = Math.hypot(vec78[a] - vec78[b], vec78[a + 1] - vec78[b + 1]) * 2.0;
   }
   return out;
+}
+
+/** Computes RBF similarity between two 78-D normalized hand feature vectors. */
+function gestureSim78(v1, v2) {
+  let coordSq = 0;
+  for (let i = 0; i < 21; i += 1) {
+    const dx = v1[i * 3] - v2[i * 3];
+    const dy = v1[i * 3 + 1] - v2[i * 3 + 1];
+    coordSq += dx * dx + dy * dy;
+  }
+  const coordRms = Math.sqrt(coordSq / 42);
+
+  let angSq = 0;
+  for (let i = 63; i < 78; i += 1) {
+    const da = v1[i] - v2[i];
+    angSq += da * da;
+  }
+  const angRms = Math.sqrt(angSq / 15);
+
+  const e1 = extractGestureExtra(v1);
+  const e2 = extractGestureExtra(v2);
+  let extSq = 0;
+  for (let i = 0; i < e1.length; i += 1) {
+    const de = e1[i] - e2[i];
+    extSq += de * de;
+  }
+  const extRms = Math.sqrt(extSq / e1.length);
+
+  const dist = 0.35 * coordRms + 0.35 * (angRms * 2.0) + 0.30 * (extRms * 0.5);
+  return Math.exp(-8.5 * dist * dist);
+}
+
+/** Matches live 1- or 2-hand landmarks against stored static gesture templates. */
+function matchGestures(validHands, gesturesList, width, height) {
+  const scores = [];
+  const sortedHands = [...validHands].sort((a, b) => a.wristX - b.wristX);
+
+  let liveWristDist = 0;
+  if (sortedHands.length >= 2) {
+    const h0 = sortedHands[0].lms;
+    const h1 = sortedHands[1].lms;
+    const s0 = Math.hypot((h0[9].x - h0[0].x) * width, (h0[9].y - h0[0].y) * height);
+    const s1 = Math.hypot((h1[9].x - h1[0].x) * width, (h1[9].y - h1[0].y) * height);
+    const avgScale = Math.max(1e-4, 0.5 * (s0 + s1));
+    liveWristDist =
+      Math.hypot((h1[0].x - h0[0].x) * width, (h1[0].y - h0[0].y) * height) / avgScale;
+  }
+
+  for (const tmpl of gesturesList) {
+    let prob = 0;
+    if (tmpl.handsCount === 2 && sortedHands.length >= 2 && tmpl.vec156) {
+      const t0 = tmpl.vec156.slice(0, 78);
+      const t1 = tmpl.vec156.slice(78, 156);
+      const sDirect =
+        0.5 *
+        (gestureSim78(sortedHands[0].vec78, t0) + gestureSim78(sortedHands[1].vec78, t1));
+      const sSwapped =
+        0.5 *
+        (gestureSim78(sortedHands[1].vec78Flipped, t0) +
+          gestureSim78(sortedHands[0].vec78Flipped, t1));
+      const wristPenalty =
+        typeof tmpl.wristDistNorm === "number"
+          ? Math.exp(-1.2 * (liveWristDist - tmpl.wristDistNorm) ** 2)
+          : 1.0;
+      prob = Math.max(sDirect, sSwapped) * wristPenalty;
+    } else if (tmpl.handsCount === 1 && tmpl.vec78) {
+      for (const hand of sortedHands) {
+        const s1 = gestureSim78(hand.vec78, tmpl.vec78);
+        const s2 = gestureSim78(hand.vec78Flipped, tmpl.vec78);
+        prob = Math.max(prob, s1, s2);
+      }
+      if (sortedHands.length >= 2) {
+        prob *= 0.85;
+      }
+    }
+    if (prob > 0) {
+      scores.push({ label: tmpl.name, prob });
+    }
+  }
+
+  scores.sort((a, b) => b.prob - a.prob);
+  return scores.slice(0, 3);
 }
 
 function topKFromProbs(probs, classes, k = 3) {
@@ -475,9 +524,14 @@ async function processFrame() {
       els.emotionCandidates.innerHTML = "";
     }
 
-    // 2. MediaPipe Hand Landmarks + Sign Language Classification
-    const bundle = state.models[state.mode];
-    if (els.signToggle.checked && state.handLandmarker && bundle) {
+    // 2. MediaPipe Hand Landmarks + Sign Language / Gesture Recognition
+    const isGestureMode = state.mode === "gestures";
+    const isHandActive = state.mode !== "off";
+    const bundle = state.models.isl;
+    const allGestures = [...state.builtinGestures, ...state.customGestures];
+    const modeReady = isGestureMode ? allGestures.length > 0 : Boolean(bundle);
+
+    if (isHandActive && state.handLandmarker && modeReady) {
       const handRes = state.handLandmarker.detectForVideo(video, now);
       const rawHands = handRes.landmarks || [];
       const rawHandedness = handRes.handedness || [];
@@ -495,7 +549,8 @@ async function processFrame() {
 
         const hName = rawHandedness[i]?.[0]?.categoryName || "Right";
         const vec78 = extractSingleHand78(lms, w, h, hName, false, true);
-        validHands.push({ wristX: lms[0].x, lms, hName, vec78 });
+        const vec78Flipped = extractSingleHand78(lms, w, h, "Left", true, true);
+        validHands.push({ wristX: lms[0].x, lms, hName, vec78, vec78Flipped });
       }
 
       if (validHands.length === 0) {
@@ -505,17 +560,24 @@ async function processFrame() {
         els.signCandidates.innerHTML = "";
         state.spell.update(null, 0);
       } else {
-        // ISL 2-Hand Combined 156-D: sort left-to-right in unflipped video space
         validHands.sort((a, b) => a.wristX - b.wristX);
-        const feat156 = new Float32Array(156);
-        feat156.set(validHands[0].vec78, 0);
-        if (validHands.length > 1) {
-          feat156.set(validHands[1].vec78, 78);
+        let top3 = [];
+        if (isGestureMode) {
+          top3 = matchGestures(validHands, allGestures, w, h);
+          state.spell.confThreshold = 0.65;
+        } else {
+          // ISL 2-Hand Combined 156-D: sort left-to-right in unflipped video space
+          const feat156 = new Float32Array(156);
+          feat156.set(validHands[0].vec78, 0);
+          if (validHands.length > 1) {
+            feat156.set(validHands[1].vec78, 78);
+          }
+          const probs = forwardMLP(bundle, feat156);
+          top3 = topKFromProbs(probs, bundle.classes, 3);
+          state.spell.confThreshold = 0.55;
         }
-        const probs = forwardMLP(bundle, feat156);
-        const top3 = topKFromProbs(probs, bundle.classes, 3);
-        const best = top3[0];
 
+        const best = top3[0] || { label: "—", prob: 0 };
         const handColors = ["#2563eb", "#d97706"];
         validHands.forEach((hand, idx) => {
           const lbl = idx === 0 ? `${best.label} (${(best.prob * 100).toFixed(1)}%)` : null;
@@ -598,7 +660,7 @@ async function init() {
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
     );
 
-    const [handLandmarker, faceLandmarker, islRaw] = await Promise.all([
+    const [handLandmarker, faceLandmarker, islRaw, gesturesRaw] = await Promise.all([
       createLandmarkerWithFallback(HandLandmarker, vision, {
         baseOptions: {
           modelAssetPath:
@@ -627,11 +689,18 @@ async function init() {
         if (!r.ok) throw new Error(`Model HTTP ${r.status}`);
         return r.json();
       }),
+      fetch("./models/gestures.json")
+        .then((r) => (r.ok ? r.json() : { gestures: [] }))
+        .catch(() => ({ gestures: [] })),
     ]);
 
     state.handLandmarker = handLandmarker;
     state.faceLandmarker = faceLandmarker;
     state.models.isl = prepareWeightBundle(islRaw);
+    state.builtinGestures = Array.isArray(gesturesRaw.gestures) ? gesturesRaw.gestures : [];
+    state.customGestures = loadCustomGestures();
+
+    setDetectionMode(state.mode);
 
     els.toggleCamBtn.disabled = false;
     setStatus("Ready", "ready");
@@ -640,6 +709,80 @@ async function init() {
     setStatus(`Load failed: ${err.message}`, "error");
   }
 }
+
+function toggleDropdown(open) {
+  if (!els.modeDropdownMenu || !els.modeDropdownTrigger) return;
+  const shouldOpen = typeof open === "boolean" ? open : els.modeDropdownMenu.hidden;
+  els.modeDropdownMenu.hidden = !shouldOpen;
+  els.modeDropdownTrigger.setAttribute("aria-expanded", String(shouldOpen));
+  els.modeDropdown?.classList.toggle("open", shouldOpen);
+}
+
+function setDetectionMode(nextMode) {
+  state.mode = nextMode;
+  let selectedBtn = null;
+  els.modeDropdownMenu?.querySelectorAll(".dropdown-option").forEach((opt) => {
+    const active = opt.dataset.mode === nextMode;
+    opt.classList.toggle("active", active);
+    opt.setAttribute("aria-selected", String(active));
+    if (active) selectedBtn = opt;
+  });
+  if (selectedBtn) {
+    if (els.modeTriggerLabel) {
+      els.modeTriggerLabel.textContent = selectedBtn.dataset.label || selectedBtn.textContent.trim();
+    }
+    const svg = selectedBtn.querySelector(".option-icon svg");
+    if (svg && els.modeTriggerIcon) {
+      els.modeTriggerIcon.innerHTML = "";
+      els.modeTriggerIcon.appendChild(svg.cloneNode(true));
+    }
+  }
+  if (els.signHeader) {
+    els.signHeader.textContent = nextMode === "gestures" ? "Gestures" : "Sign Language";
+  }
+  state.spell.candidate = null;
+  state.spell.candidateCount = 0;
+  els.signValue.textContent = nextMode === "off" ? "OFF" : "—";
+  els.signConf.textContent = nextMode === "off" ? "Disabled" : "—";
+  els.signCandidates.innerHTML = "";
+}
+
+els.modeDropdownTrigger?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleDropdown();
+});
+
+els.modeDropdownMenu?.addEventListener("click", (e) => {
+  const opt = e.target.closest(".dropdown-option");
+  if (!opt || !opt.dataset.mode) return;
+  setDetectionMode(opt.dataset.mode);
+  toggleDropdown(false);
+});
+
+document.addEventListener("click", (e) => {
+  if (els.modeDropdown && !els.modeDropdown.contains(e.target)) {
+    toggleDropdown(false);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && els.modeDropdown?.classList.contains("open")) {
+    toggleDropdown(false);
+    els.modeDropdownTrigger?.focus();
+  }
+});
+
+window.addEventListener("storage", (e) => {
+  if (e.key === CUSTOM_GESTURES_KEY) {
+    state.customGestures = loadCustomGestures();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    state.customGestures = loadCustomGestures();
+  }
+});
 
 els.toggleCamBtn.addEventListener("click", () => {
   if (state.running) stopCamera();

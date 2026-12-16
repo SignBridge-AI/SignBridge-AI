@@ -38,6 +38,77 @@
           <button id="toggleCamBtn" class="btn btn-primary" disabled>
             Start Camera
           </button>
+          <div id="modeDropdown" class="mode-dropdown">
+            <button
+              id="modeDropdownTrigger"
+              type="button"
+              class="dropdown-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-controls="modeDropdownMenu"
+            >
+              <span id="modeTriggerIcon" class="dropdown-trigger-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6m0 0V5a2 2 0 00-4 0v9m0 0l-1.4-1.4a2 2 0 00-2.8 2.8l4.5 4.5A4 4 0 009.1 21H15a5 5 0 005-5v-5a2 2 0 00-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span id="modeTriggerLabel" class="dropdown-trigger-label">Gestures</span>
+              <svg class="dropdown-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <div id="modeDropdownMenu" class="dropdown-menu" role="listbox" aria-label="Hand recognition mode" hidden>
+              <button type="button" class="dropdown-option active" data-mode="gestures" data-label="Gestures" role="option" aria-selected="true">
+                <span class="option-icon blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6m0 0V5a2 2 0 00-4 0v9m0 0l-1.4-1.4a2 2 0 00-2.8 2.8l4.5 4.5A4 4 0 009.1 21H15a5 5 0 005-5v-5a2 2 0 00-2-2z" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span class="option-copy">
+                  <span class="option-title">Gestures</span>
+                  <span class="option-desc">Hello, Namaste, Heart, Water &amp; more</span>
+                </span>
+                <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <button type="button" class="dropdown-option" data-mode="isl" data-label="ISL (1–9, A–Z)" role="option" aria-selected="false">
+                <span class="option-icon indigo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  </svg>
+                </span>
+                <span class="option-copy">
+                  <span class="option-title">ISL (1–9, A–Z)</span>
+                  <span class="option-desc">Indian Sign Language alphabet &amp; numbers</span>
+                </span>
+                <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <button type="button" class="dropdown-option" data-mode="off" data-label="Hand Off" role="option" aria-selected="false">
+                <span class="option-icon muted" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M8.5 8.5l7 7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="option-copy">
+                  <span class="option-title">Hand Detection Off</span>
+                  <span class="option-desc">Emotion detection only</span>
+                </span>
+                <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="controls-right">
@@ -45,11 +116,6 @@
             <input id="emotionToggle" type="checkbox" checked />
             <span class="switch-track"></span>
             <span class="switch-label">Emotion</span>
-          </label>
-          <label class="switch-pill">
-            <input id="signToggle" type="checkbox" checked />
-            <span class="switch-track"></span>
-            <span class="switch-label">Sign Language</span>
           </label>
         </div>
       </section>
