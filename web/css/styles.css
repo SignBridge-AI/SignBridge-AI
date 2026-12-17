@@ -121,16 +121,12 @@ h1, h2, h3, h4, .big-pred, .stat-num, .hero-title {
   min-width: 0;
 }
 
-.brand-mark,
-.brand-logo {
+.brand-mark {
   width: 40px;
   height: 40px;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
   flex-shrink: 0;
-}
-
-.brand-mark {
   background: linear-gradient(135deg, #2563eb, #4f46e5);
   color: #ffffff;
   font-weight: 700;
@@ -141,7 +137,11 @@ h1, h2, h3, h4, .big-pred, .stat-num, .hero-title {
 
 .brand-logo {
   display: block;
-  object-fit: cover;
+  height: 46px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .brand-title-row {
@@ -1027,11 +1027,14 @@ select:focus,
     display: none;
   }
 
-  .brand-logo,
   .brand-mark {
     width: 34px;
     height: 34px;
     border-radius: 9px;
+  }
+
+  .brand-logo {
+    height: 38px;
   }
 
   .brand h1 {
@@ -1835,12 +1838,21 @@ select:focus,
 }
 
 .footer-logo {
+  display: inline-flex;
+  align-items: center;
   font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
   text-decoration: none;
+}
+
+.footer-logo-img {
+  display: block;
+  height: 42px;
+  width: auto;
+  object-fit: contain;
 }
 
 .footer-logo:hover {
