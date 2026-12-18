@@ -174,9 +174,22 @@ function initImageSkeletons() {
   }
 }
 
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    window.addEventListener(
+      "load",
+      () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      },
+      { once: true }
+    );
+  }
+}
+
 function initPageEnhancements() {
   initBlockReveals();
   initImageSkeletons();
+  registerServiceWorker();
 }
 
 if (document.readyState === "loading") {
