@@ -128,8 +128,59 @@ function initBlockReveals() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initBlockReveals, { once: true });
-} else {
+/** Binds skeleton shimmer state to an image and its container frame. */
+export function bindImageSkeleton(img, frame = img?.closest(".img-skeleton-frame")) {
+  if (!img || !frame) return;
+
+  const clear = () => frame.classList.remove("is-loading");
+
+  if (img.complete && img.naturalWidth > 0) {
+    clear();
+    return;
+  }
+
+  frame.classList.add("is-loading");
+  img.addEventListener("load", clear, { once: true });
+  img.addEventListener("error", clear, { once: true });
+}
+
+/** Updates an image src while showing its skeleton shimmer until loaded. */
+export function setSkeletonImageSrc(img, src, alt) {
+  if (!img) return;
+  if (typeof alt === "string") img.alt = alt;
+
+  const frame = img.closest(".img-skeleton-frame");
+  if (img.getAttribute("src") === src && img.complete && img.naturalWidth > 0) {
+    frame?.classList.remove("is-loading");
+    return;
+  }
+
+  if (frame) {
+    frame.classList.add("is-loading");
+    const clear = () => frame.classList.remove("is-loading");
+    img.onload = clear;
+    img.onerror = clear;
+  }
+  img.src = src;
+
+  if (img.complete && img.naturalWidth > 0) {
+    frame?.classList.remove("is-loading");
+  }
+}
+
+function initImageSkeletons() {
+  for (const img of document.querySelectorAll(".img-skeleton-frame img")) {
+    bindImageSkeleton(img);
+  }
+}
+
+function initPageEnhancements() {
   initBlockReveals();
+  initImageSkeletons();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPageEnhancements, { once: true });
+} else {
+  initPageEnhancements();
 }

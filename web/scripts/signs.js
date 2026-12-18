@@ -7,6 +7,7 @@ import {
   loadCustomGestures,
   saveCustomGestures,
 } from "./hand-features.js";
+import { bindImageSkeleton, setSkeletonImageSrc } from "./nav.js";
 
 const gesturesGrid = document.getElementById("gesturesGrid");
 const signsGrid = document.getElementById("signsGrid");
@@ -43,8 +44,7 @@ function showPreviewEntry(entry) {
 
   dialogTitle.textContent = entry.displayName;
   dialogBadge.textContent = entry.badge;
-  dialogImg.src = entry.imgSrc;
-  dialogImg.alt = `${entry.displayName} reference sign`;
+  setSkeletonImageSrc(dialogImg, entry.imgSrc, `${entry.displayName} reference sign`);
   dialogDesc.textContent = entry.desc || "";
   dialogDesc.hidden = !entry.desc;
 
@@ -109,17 +109,22 @@ function makeCard(item, isCustom = false, onRemove = null) {
     card.appendChild(delBtn);
   }
 
+  const media = document.createElement("div");
+  media.className = "sign-chip-media img-skeleton-frame is-loading";
+
   const img = document.createElement("img");
   img.className = "sign-chip-img";
   img.src = imgSrc;
   img.alt = `Sign ${displayName}`;
   img.loading = "lazy";
+  media.appendChild(img);
+  bindImageSkeleton(img, media);
 
   const caption = document.createElement("span");
   caption.className = "sign-chip-label";
   caption.textContent = displayName;
 
-  card.append(img, caption);
+  card.append(media, caption);
 
   const entry = {
     label: displayName.toLowerCase(),
@@ -308,7 +313,30 @@ addGestureForm?.addEventListener("submit", async (e) => {
   }
 });
 
+function renderSkeletonGrid(grid, count = 12) {
+  if (!grid) return;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i += 1) {
+    const card = document.createElement("div");
+    card.className = "sign-chip sign-chip-skeleton";
+    card.setAttribute("aria-hidden", "true");
+
+    const media = document.createElement("div");
+    media.className = "sign-chip-media img-skeleton-frame is-loading";
+
+    const label = document.createElement("span");
+    label.className = "sign-chip-label-skeleton";
+
+    card.append(media, label);
+    frag.appendChild(card);
+  }
+  grid.innerHTML = "";
+  grid.appendChild(frag);
+}
+
 async function init() {
+  renderSkeletonGrid(gesturesGrid, 12);
+  renderSkeletonGrid(signsGrid, 12);
   try {
     const [gesturesRes, islRes] = await Promise.all([
       fetch("./models/gestures.json?v=5").then((r) => (r.ok ? r.json() : { gestures: [] })),
@@ -334,6 +362,7 @@ async function init() {
       cardEntries.push(entry);
     }
   } catch (err) {
+    renderGestures();
     signsGrid.textContent = `Failed to load signs: ${err.message}`;
   }
 }

@@ -973,13 +973,39 @@ select:focus,
   display: none;
 }
 
-.sign-chip-img {
+.sign-chip-media {
   width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
   border-radius: 7px;
+  overflow: hidden;
   background: #0f172a;
+}
+
+.sign-chip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+}
+
+.sign-chip-skeleton {
+  pointer-events: none;
+  cursor: default;
+}
+
+.sign-chip-skeleton:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.sign-chip-label-skeleton {
+  width: 68%;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #e2e8f0 25%, #f1f5f9 45%, #e2e8f0 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
 }
 
 .sign-chip-label {
@@ -1616,12 +1642,18 @@ select:focus,
   box-shadow: var(--shadow-md);
 }
 
-.showcase-tile img {
+.showcase-tile-media {
   width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: cover;
   border-radius: 8px;
+  overflow: hidden;
   background: #0f172a;
+}
+
+.showcase-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 
@@ -2278,16 +2310,23 @@ select:focus,
   gap: 24px;
 }
 
-.dev-photo {
+.dev-photo-wrap {
   width: 148px;
   height: 148px;
   border-radius: 999px;
-  object-fit: cover;
-  object-position: center center;
   flex-shrink: 0;
   border: 3px solid #ffffff;
   box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.2);
   background: #e2e8f0;
+  overflow: hidden;
+}
+
+.dev-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
 }
 
 .dev-content {
@@ -2397,7 +2436,7 @@ select:focus,
     gap: 18px;
   }
 
-  .dev-photo {
+  .dev-photo-wrap {
     width: 124px;
     height: 124px;
     align-self: center;
@@ -2453,11 +2492,56 @@ select:focus,
   transform: translateY(-3px);
 }
 
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.img-skeleton-frame {
+  position: relative;
+}
+
+.img-skeleton-frame.is-loading {
+  background: #e2e8f0;
+}
+
+.img-skeleton-frame img {
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.img-skeleton-frame.is-loading img {
+  opacity: 0;
+}
+
+.img-skeleton-frame.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #e2e8f0 25%, #f8fafc 45%, #e2e8f0 65%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-copy,
   .hero-showcase,
   .about-hero {
     animation: none;
+  }
+
+  .img-skeleton-frame.is-loading::after,
+  .sign-chip-label-skeleton {
+    animation: none;
+  }
+
+  .img-skeleton-frame img {
+    transition: none;
   }
 
   .scroll-reveal {
