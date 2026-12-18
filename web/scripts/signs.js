@@ -325,7 +325,7 @@ async function init() {
     for (const label of classes) {
       const entry = makeCard({
         displayName: label,
-        imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.png`,
+        imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.webp`,
         badge: "ISL Sign",
         desc: "Indian Sign Language (2-Hand Combined)",
       });
