@@ -1,8 +1,4 @@
 import {
-  FilesetResolver,
-  HandLandmarker,
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm";
-import {
   buildGestureTemplate,
   loadCustomGestures,
   saveCustomGestures,
@@ -199,6 +195,9 @@ function renderGestures() {
 
 async function getImageLandmarker() {
   if (imageLandmarker) return imageLandmarker;
+  const { FilesetResolver, HandLandmarker } = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm"
+  );
   const vision = await FilesetResolver.forVisionTasks(
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
   );
