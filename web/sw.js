@@ -1,10 +1,10 @@
-const SHELL_CACHE = "signbridge-shell-v15";
+const SHELL_CACHE = "signbridge-shell-v16";
 const ASSET_CACHE = "signbridge-assets-v1";
 const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE]);
 
 // Keep initial pre-cache lightweight; large models (5.46 MB) & sign images cache on first use.
 const CORE_PRECACHE = [
-  "./css/styles.css",
+  "./css/styles.css?v=2",
   "./scripts/nav.js",
   "./logo.png",
   "./models/gestures.json?v=5",
