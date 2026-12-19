@@ -15,6 +15,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/styles.css" />
+    <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
@@ -32,15 +33,14 @@
           <a href="./index.html" class="nav-link">Home</a>
           <a href="./detect.html" class="nav-link">Live Detection</a>
           <a href="./signs.html" class="nav-link">Sign Reference</a>
+          <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
           <a href="./about.html" class="nav-link active" aria-current="page">About</a>
         </nav>
         <div class="topbar-right">
-          <a href="./detect.html" class="btn btn-primary btn-sm nav-cta-btn">
-            <span>Try Now</span>
-            <svg class="nav-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
+          <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+            <span id="navAuthLabel">Signin/Login</span>
+          </button>
+          <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");if(!u||(!u.name&&!u.email))return;var aid=localStorage.getItem("signbridge_admin_hint_v1");var na=document.getElementById("navAdminLink");if(na&&u.id&&aid===String(u.id))na.hidden=false;var b=document.getElementById("navAuthBtn");if(!b)return;var s=String(u.name||u.email).split(" ")[0];var d=s.length>14?s.slice(0,12)+"…":s;var k=(u.name||"")+"|"+(u.email||"")+"|"+(u.image||"");var a=document.createElement("span");a.className="nav-user-avatar";a.setAttribute("aria-hidden","true");var init=String(u.name||u.email).trim().charAt(0).toUpperCase();if(u.image){var im=document.createElement("img");im.className="user-avatar-img";im.alt="";im.referrerPolicy="no-referrer";im.src=u.image;im.onerror=function(){a.textContent=init};a.appendChild(im)}else{a.textContent=init}var l=document.createElement("span");l.id="navAuthLabel";l.textContent=d;var c=document.createElementNS("http://www.w3.org/2000/svg","svg");c.setAttribute("class","nav-profile-caret");c.setAttribute("viewBox","0 0 20 20");c.setAttribute("fill","none");c.setAttribute("stroke","currentColor");c.setAttribute("stroke-width","2");c.setAttribute("aria-hidden","true");var p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M6 8l4 4 4-4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");c.appendChild(p);b.replaceChildren(a,l,c);b.dataset.authKey=k;b.classList.add("is-signed-in")}catch(e){}})();</script>
           <button
             id="mobileMenuBtn"
             type="button"
@@ -94,6 +94,18 @@
           <span class="mobile-nav-copy">
             <span class="mobile-nav-title">Sign Reference</span>
             <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
+          </span>
+        </a>
+        <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="mobile-nav-copy">
+            <span class="mobile-nav-title">Admin</span>
+            <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
           </span>
         </a>
         <a href="./about.html" class="mobile-nav-link active" aria-current="page">

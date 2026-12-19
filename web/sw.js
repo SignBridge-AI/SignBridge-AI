@@ -1,4 +1,4 @@
-const SHELL_CACHE = "signbridge-shell-v1";
+const SHELL_CACHE = "signbridge-shell-v15";
 const ASSET_CACHE = "signbridge-assets-v1";
 const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE]);
 

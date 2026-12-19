@@ -1,0 +1,98 @@
+import { authenticateRequest } from "../../lib/auth.js";
+import { ensureSchema, getSql } from "../../lib/db.js";
+import { handleApiError, readJsonBody, sendJson } from "../../lib/http.js";
+
+export default async function handler(req, res) {
+  try {
+    if (req.method === "GET" && req.query?.check === "1") {
+      if (!process.env.DATABASE_URL) {
+        return sendJson(res, 200, { isAdmin: false });
+      }
+      const maybeUser = await authenticateRequest(req, { required: false });
+      return sendJson(res, 200, { isAdmin: Boolean(maybeUser?.isAdmin) });
+    }
+
+    if (!process.env.DATABASE_URL) {
+      return sendJson(res, 503, { error: "Database is not configured" });
+    }
+
+    const user = await authenticateRequest(req, { required: true });
+    if (!user.isAdmin) {
+      return sendJson(res, 403, { error: "Admin access required" });
+    }
+
+    await ensureSchema();
+    const sql = getSql();
+
+    if (req.method === "GET") {
+      const rows = await sql`
+        SELECT user_id, email, name, role::text AS role, updated_at
+        FROM user_roles
+        ORDER BY
+          CASE WHEN role = 'admin' THEN 0 ELSE 1 END,
+          updated_at DESC,
+          email ASC NULLS LAST
+        LIMIT 100
+      `;
+      return sendJson(res, 200, {
+        currentUserId: user.id,
+        users: rows.map((r) => ({
+          userId: r.user_id,
+          email: r.email || null,
+          name: r.name || null,
+          role: r.role === "admin" ? "admin" : "user",
+          isSelf: r.user_id === user.id,
+          updatedAt: r.updated_at,
+        })),
+      });
+    }
+
+    if (req.method === "PATCH") {
+      const body = await readJsonBody(req);
+      const targetUserId = String(body?.userId || "").trim();
+      const nextRole = String(body?.role || "").trim().toLowerCase();
+
+      if (!targetUserId) {
+        return sendJson(res, 400, { error: "Missing userId" });
+      }
+      if (nextRole !== "admin" && nextRole !== "user") {
+        return sendJson(res, 400, { error: "Role must be 'admin' or 'user'" });
+      }
+      if (targetUserId === user.id && nextRole !== "admin") {
+        return sendJson(res, 400, { error: "You cannot remove your own admin role here" });
+      }
+
+      const updated = await sql`
+        UPDATE user_roles
+        SET role = ${nextRole}::user_role, updated_at = now()
+        WHERE user_id = ${targetUserId}
+        RETURNING user_id, email, name, role::text AS role, updated_at
+      `;
+      if (!updated[0]) {
+        return sendJson(res, 404, { error: "User not found" });
+      }
+
+      await sql`
+        UPDATE neon_auth."user"
+        SET role = ${nextRole}
+        WHERE id::text = ${targetUserId}
+      `.catch(() => {});
+
+      const r = updated[0];
+      return sendJson(res, 200, {
+        user: {
+          userId: r.user_id,
+          email: r.email || null,
+          name: r.name || null,
+          role: r.role === "admin" ? "admin" : "user",
+          isSelf: r.user_id === user.id,
+          updatedAt: r.updated_at,
+        },
+      });
+    }
+
+    return sendJson(res, 405, { error: "Method not allowed" });
+  } catch (err) {
+    return handleApiError(res, err);
+  }
+}

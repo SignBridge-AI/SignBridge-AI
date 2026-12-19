@@ -2,5 +2,7 @@
 .github/
 .vscode/
 README.md
+*.pdf
+dev-server.mjs
 .DS_Store
 Thumbs.db

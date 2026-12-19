@@ -3,10 +3,14 @@ import {
   FaceLandmarker,
   HandLandmarker,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm";
+import { getCachedUserHint, getSession } from "./auth.js";
+import { fetchCloudGestures } from "./gestures-api.js";
 import {
   CUSTOM_GESTURES_KEY,
   extractSingleHand78,
+  GESTURE_SCOPE_KEY,
   loadCustomGestures,
+  loadGestureScope,
 } from "./hand-features.js";
 
 const EMOTION_CLASSES = [
@@ -137,7 +141,10 @@ const state = {
   faceLandmarker: null,
   models: {},
   builtinGestures: [],
+  cloudGestures: [],
   customGestures: [],
+  isSignedIn: Boolean(getCachedUserHint()),
+  gestureScope: loadGestureScope(),
   mode: document.querySelector("#modeDropdownMenu .dropdown-option.active")?.dataset.mode || "gestures",
   running: false,
   stream: null,
@@ -565,7 +572,7 @@ async function processFrame() {
     const isGestureMode = state.mode === "gestures";
     const isHandActive = state.mode !== "off";
     const bundle = state.models.isl;
-    const allGestures = [...state.builtinGestures, ...state.customGestures];
+    const allGestures = getActiveGestures();
     const modeReady = isGestureMode ? allGestures.length > 0 : Boolean(bundle);
 
     if (isHandActive && state.handLandmarker && modeReady) {
@@ -601,7 +608,7 @@ async function processFrame() {
         let top3 = [];
         if (isGestureMode) {
           top3 = matchGestures(validHands, allGestures, w, h);
-          state.spell.confThreshold = 0.65;
+          state.spell.confThreshold = 0.68;
         } else {
           // ISL 2-Hand Combined 156-D: sort left-to-right in unflipped video space
           const feat156 = new Float32Array(156);
@@ -614,20 +621,30 @@ async function processFrame() {
           state.spell.confThreshold = 0.55;
         }
 
+        const minConf = state.spell.confThreshold;
         const best = top3[0] || { label: "—", prob: 0 };
+        const isKnown = Boolean(best.label && best.label !== "—" && best.prob >= minConf);
+        const knownCandidates = top3.filter((item) => item.prob >= minConf);
         const handColors = ["#2563eb", "#d97706"];
         validHands.forEach((hand, idx) => {
-          const lbl = idx === 0 ? `${best.label} (${(best.prob * 100).toFixed(1)}%)` : null;
+          const lbl =
+            idx === 0 && isKnown ? `${best.label} (${(best.prob * 100).toFixed(1)}%)` : null;
           drawSkeleton(hand.lms, w, h, handColors[idx % 2], lbl);
         });
 
         els.handInfo.textContent = `Hands: ${validHands.length}`;
-        els.signValue.textContent = best.label;
-        els.signConf.textContent = `${(best.prob * 100).toFixed(1)}%`;
-        renderCandidates(els.signCandidates, top3, false);
-        state.spell.update(best.label, best.prob);
+        els.signValue.textContent = isKnown ? best.label : "—";
+        els.signConf.textContent = isKnown ? `${(best.prob * 100).toFixed(1)}%` : "Unknown";
+        renderCandidates(els.signCandidates, knownCandidates, false);
+        state.spell.update(isKnown ? best.label : null, isKnown ? best.prob : 0);
         updateSpelledUI();
       }
+    } else if (isHandActive && state.handLandmarker && isGestureMode && allGestures.length === 0) {
+      els.handInfo.textContent = "Hands: 0 active";
+      els.signValue.textContent = "—";
+      els.signConf.textContent =
+        state.gestureScope === "private" ? "No custom gestures" : "No gestures loaded";
+      els.signCandidates.innerHTML = "";
     } else {
       els.handInfo.textContent = "Hands: OFF";
       els.signValue.textContent = "OFF";
@@ -697,7 +714,7 @@ async function init() {
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
     );
 
-    const [handLandmarker, faceLandmarker, islRaw, gesturesRaw] = await Promise.all([
+    const [handLandmarker, faceLandmarker, islRaw, gesturesRaw, cloudRes, sessionRes] = await Promise.all([
       createLandmarkerWithFallback(HandLandmarker, vision, {
         baseOptions: {
           modelAssetPath:
@@ -729,13 +746,17 @@ async function init() {
       fetch("./models/gestures.json?v=5")
         .then((r) => (r.ok ? r.json() : { gestures: [] }))
         .catch(() => ({ gestures: [] })),
+      fetchCloudGestures().catch(() => ({ gestures: [] })),
+      getSession().catch(() => null),
     ]);
 
     state.handLandmarker = handLandmarker;
     state.faceLandmarker = faceLandmarker;
     state.models.isl = prepareWeightBundle(islRaw);
     state.builtinGestures = Array.isArray(gesturesRaw.gestures) ? gesturesRaw.gestures : [];
-    state.customGestures = loadCustomGestures();
+    state.cloudGestures = Array.isArray(cloudRes?.gestures) ? cloudRes.gestures : [];
+    state.isSignedIn = Boolean(sessionRes?.user);
+    mergeCustomGestures();
 
     setDetectionMode(state.mode);
 
@@ -809,16 +830,65 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function getActiveGestures() {
+  const scope = state.isSignedIn ? state.gestureScope || "both" : "public";
+  const includePublic = scope === "public" || scope === "both";
+  const includePrivate = scope === "private" || scope === "both";
+  const active = includePublic ? [...state.builtinGestures] : [];
+  for (const g of state.customGestures) {
+    if (g.cloud && g.visibility === "public") {
+      if (includePublic && g.status === "approved") active.push(g);
+    } else if (includePrivate) {
+      active.push(g);
+    }
+  }
+  return active;
+}
+
+function mergeCustomGestures() {
+  const local = loadCustomGestures();
+  const seen = new Set();
+  const merged = [];
+  for (const g of [...state.cloudGestures, ...local]) {
+    if (!g || !g.name || g.status === "rejected") continue;
+    const key = g.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(g);
+  }
+  state.customGestures = merged;
+}
+
+async function refreshCloudGesturesInDetector() {
+  const [session, data] = await Promise.all([
+    getSession().catch(() => null),
+    fetchCloudGestures().catch(() => ({ gestures: [] })),
+  ]);
+  state.isSignedIn = Boolean(session?.user);
+  if (Array.isArray(data.gestures)) {
+    state.cloudGestures = data.gestures;
+  }
+  mergeCustomGestures();
+}
+
 window.addEventListener("storage", (e) => {
   if (e.key === CUSTOM_GESTURES_KEY) {
-    state.customGestures = loadCustomGestures();
+    mergeCustomGestures();
+  } else if (e.key === GESTURE_SCOPE_KEY) {
+    state.gestureScope = loadGestureScope();
   }
 });
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
-    state.customGestures = loadCustomGestures();
+    state.gestureScope = loadGestureScope();
+    refreshCloudGesturesInDetector();
   }
+});
+
+window.addEventListener("signbridge:authchange", (e) => {
+  state.isSignedIn = Boolean(e.detail?.user);
+  refreshCloudGesturesInDetector();
 });
 
 els.toggleCamBtn.addEventListener("click", () => {
