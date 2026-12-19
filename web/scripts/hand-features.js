@@ -93,6 +93,30 @@ export function saveCustomGestures(list) {
   localStorage.setItem(CUSTOM_GESTURES_KEY, JSON.stringify(list));
 }
 
+export const GESTURE_SCOPE_KEY = "signbridge_gesture_scope_v1";
+
+/** Loads the active gesture source mode ('private' | 'public' | 'both'). */
+export function loadGestureScope() {
+  try {
+    const val = localStorage.getItem(GESTURE_SCOPE_KEY);
+    if (val === "private" || val === "public" || val === "both") return val;
+  } catch {
+    // ignore storage errors
+  }
+  return "both";
+}
+
+/** Saves the active gesture source mode ('private' | 'public' | 'both'). */
+export function saveGestureScope(scope) {
+  const next = scope === "private" || scope === "public" ? scope : "both";
+  try {
+    localStorage.setItem(GESTURE_SCOPE_KEY, next);
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+}
+
 /** Converts MediaPipe HandLandmarker detection output into a storable template object. */
 export function buildGestureTemplate(name, handResult, width, height, imageUrl) {
   const hands = handResult?.landmarks || [];

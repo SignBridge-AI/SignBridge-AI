@@ -1,0 +1,620 @@
+import { getCachedUserHint, getSession } from "./auth.js";
+import {
+  deleteCloudGesture,
+  fetchAdminUsers,
+  fetchCloudGestures,
+  moderateCloudGesture,
+  updateAdminUserRole,
+} from "./gestures-api.js";
+import { setSkeletonImageSrc } from "./nav.js";
+
+const adminAccessState = document.getElementById("adminAccessState");
+const adminAccessTitle = document.getElementById("adminAccessTitle");
+const adminAccessDesc = document.getElementById("adminAccessDesc");
+const adminAccessActions = document.getElementById("adminAccessActions");
+
+const adminPanel = document.getElementById("adminPanel");
+const adminRefreshBtn = document.getElementById("adminRefreshBtn");
+const adminPanelMsg = document.getElementById("adminPanelMsg");
+
+const statPending = document.getElementById("statPending");
+const statApproved = document.getElementById("statApproved");
+const statRejected = document.getElementById("statRejected");
+const statUsers = document.getElementById("statUsers");
+const statUsersSub = document.getElementById("statUsersSub");
+
+const adminPendingBadge = document.getElementById("adminPendingBadge");
+const publicCountBadge = document.getElementById("publicCountBadge");
+const usersCountBadge = document.getElementById("usersCountBadge");
+
+const pendingList = document.getElementById("pendingList");
+const publicList = document.getElementById("publicList");
+const usersList = document.getElementById("usersList");
+const userSearchInput = document.getElementById("userSearchInput");
+const publicFilterButtons = Array.from(document.querySelectorAll("[data-public-filter]"));
+
+const previewDialog = document.getElementById("signPreviewDialog");
+const dialogTitle = document.getElementById("dialogTitle");
+const dialogBadge = document.getElementById("dialogBadge");
+const dialogImg = document.getElementById("dialogImg");
+const dialogDesc = document.getElementById("dialogDesc");
+const dialogApproveBtn = document.getElementById("dialogApproveBtn");
+const dialogRejectBtn = document.getElementById("dialogRejectBtn");
+const dialogRemoveBtn = document.getElementById("dialogRemoveBtn");
+const dialogCloseBtn = document.getElementById("dialogCloseBtn");
+
+const removeConfirmDialog = document.getElementById("removeConfirmDialog");
+const removeConfirmText = document.getElementById("removeConfirmText");
+const removeCancelBtn = document.getElementById("removeCancelBtn");
+const removeConfirmBtn = document.getElementById("removeConfirmBtn");
+
+let isAdmin = false;
+let cloudGestures = [];
+let adminUsers = [];
+let adminUsersLoaded = false;
+let publicFilter = "all";
+let activeGesture = null;
+let pendingRemoveTask = null;
+let isRemoving = false;
+
+function setAdminMsg(text = "", kind = "") {
+  if (!adminPanelMsg) return;
+  adminPanelMsg.textContent = text;
+  adminPanelMsg.className = `form-msg ${kind}`.trim();
+}
+
+function showAccessGate(title, desc, showButtons = true) {
+  if (adminPanel) adminPanel.hidden = true;
+  if (adminAccessState) adminAccessState.hidden = false;
+  if (adminAccessTitle) adminAccessTitle.textContent = title;
+  if (adminAccessDesc) adminAccessDesc.textContent = desc;
+  if (adminAccessActions) adminAccessActions.hidden = !showButtons;
+}
+
+function formatAdminDate(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function openPreview(g) {
+  if (!previewDialog || !g) return;
+  activeGesture = g;
+  dialogTitle.textContent = g.name;
+  dialogBadge.textContent =
+    g.status === "pending" ? "Pending Public Review" : g.status === "rejected" ? "Rejected Public" : "Approved Public";
+  setSkeletonImageSrc(dialogImg, g.image, `${g.name} reference sign`);
+  const uploader = g.ownerName || g.ownerEmail || (g.isOwner ? "You" : "Member");
+  dialogDesc.textContent = `${g.handsCount === 2 ? "2-hand" : "1-hand"} public sign • By ${uploader}`;
+  if (dialogApproveBtn) dialogApproveBtn.hidden = g.status === "approved";
+  if (dialogRejectBtn) dialogRejectBtn.hidden = g.status === "rejected";
+  if (!previewDialog.open) previewDialog.showModal();
+}
+
+dialogCloseBtn?.addEventListener("click", () => previewDialog?.close());
+previewDialog?.addEventListener("click", (e) => {
+  if (e.target === previewDialog) previewDialog.close();
+});
+
+function requestRemoveGesture({ displayName, onRemove, closePreview = false }) {
+  if (!onRemove || !removeConfirmDialog || !removeConfirmBtn || !removeCancelBtn || !removeConfirmText) return;
+  pendingRemoveTask = { onRemove, closePreview };
+  isRemoving = false;
+  removeConfirmText.textContent = `Are you sure you want to remove "${displayName}"? This cannot be undone.`;
+  removeConfirmBtn.disabled = false;
+  removeCancelBtn.disabled = false;
+  removeConfirmBtn.textContent = "Confirm Remove";
+  if (!removeConfirmDialog.open) removeConfirmDialog.showModal();
+}
+
+removeCancelBtn?.addEventListener("click", () => {
+  if (isRemoving) return;
+  pendingRemoveTask = null;
+  removeConfirmDialog?.close();
+});
+
+removeConfirmDialog?.addEventListener("click", (e) => {
+  if (e.target === removeConfirmDialog && !isRemoving) {
+    pendingRemoveTask = null;
+    removeConfirmDialog.close();
+  }
+});
+
+removeConfirmDialog?.addEventListener("cancel", (e) => {
+  if (isRemoving) e.preventDefault();
+  else pendingRemoveTask = null;
+});
+
+removeConfirmBtn?.addEventListener("click", async () => {
+  if (!pendingRemoveTask || isRemoving) return;
+  const { onRemove, closePreview } = pendingRemoveTask;
+  isRemoving = true;
+  removeConfirmBtn.disabled = true;
+  removeCancelBtn.disabled = true;
+  removeConfirmBtn.textContent = "Removing...";
+  try {
+    const ok = await onRemove();
+    pendingRemoveTask = null;
+    removeConfirmDialog?.close();
+    if (ok && closePreview) previewDialog?.close();
+  } finally {
+    isRemoving = false;
+    removeConfirmBtn.disabled = false;
+    removeCancelBtn.disabled = false;
+    removeConfirmBtn.textContent = "Confirm Remove";
+  }
+});
+
+async function handleModerate(g, nextStatus) {
+  await moderateCloudGesture(g.id, nextStatus);
+  await loadAdminData();
+  setAdminMsg(
+    `${nextStatus === "approved" ? "Approved" : "Rejected"} "${g.name}"`,
+    nextStatus === "approved" ? "ok" : ""
+  );
+}
+
+dialogApproveBtn?.addEventListener("click", async () => {
+  if (!activeGesture) return;
+  try {
+    await handleModerate(activeGesture, "approved");
+    previewDialog?.close();
+  } catch (err) {
+    setAdminMsg(err.message || "Moderation failed", "error");
+  }
+});
+
+dialogRejectBtn?.addEventListener("click", async () => {
+  if (!activeGesture) return;
+  try {
+    await handleModerate(activeGesture, "rejected");
+    previewDialog?.close();
+  } catch (err) {
+    setAdminMsg(err.message || "Moderation failed", "error");
+  }
+});
+
+dialogRemoveBtn?.addEventListener("click", () => {
+  if (!activeGesture) return;
+  const target = activeGesture;
+  requestRemoveGesture({
+    displayName: target.name,
+    closePreview: true,
+    onRemove: async () => {
+      try {
+        await deleteCloudGesture(target.id);
+        await loadAdminData();
+        setAdminMsg(`Removed "${target.name}"`, "ok");
+        return true;
+      } catch (err) {
+        setAdminMsg(err.message || "Failed to delete gesture", "error");
+        return false;
+      }
+    },
+  });
+});
+
+function buildAdminGestureRow(g) {
+  const row = document.createElement("div");
+  row.className = "admin-row";
+
+  const main = document.createElement("div");
+  main.className = "admin-row-main";
+
+  const thumb = document.createElement("img");
+  thumb.className = "admin-thumb";
+  thumb.src = g.image;
+  thumb.alt = `Gesture ${g.name}`;
+  thumb.loading = "lazy";
+  thumb.addEventListener("click", () => openPreview(g));
+
+  const info = document.createElement("div");
+  info.className = "admin-row-info";
+
+  const title = document.createElement("div");
+  title.className = "admin-row-title";
+  const nameSpan = document.createElement("span");
+  nameSpan.textContent = g.name;
+  const tag = document.createElement("span");
+  tag.className = `admin-status-tag ${g.status}`;
+  tag.textContent = g.status;
+  title.append(nameSpan, tag);
+
+  const meta = document.createElement("div");
+  meta.className = "admin-row-meta";
+  const uploader = g.ownerName || g.ownerEmail || (g.isOwner ? "You" : "Member");
+  const dateStr = formatAdminDate(g.createdAt);
+  meta.textContent = `${g.handsCount === 2 ? "2-hand" : "1-hand"} • By ${uploader}${dateStr ? ` • ${dateStr}` : ""}`;
+
+  info.append(title, meta);
+  main.append(thumb, info);
+
+  const actions = document.createElement("div");
+  actions.className = "admin-row-actions";
+
+  if (g.status !== "approved") {
+    const approveBtn = document.createElement("button");
+    approveBtn.type = "button";
+    approveBtn.className = "btn btn-primary btn-sm";
+    approveBtn.textContent = "Approve";
+    approveBtn.addEventListener("click", async () => {
+      approveBtn.disabled = true;
+      try {
+        await handleModerate(g, "approved");
+      } catch (err) {
+        setAdminMsg(err.message || "Failed to approve gesture", "error");
+        approveBtn.disabled = false;
+      }
+    });
+    actions.appendChild(approveBtn);
+  }
+
+  if (g.status !== "rejected") {
+    const rejectBtn = document.createElement("button");
+    rejectBtn.type = "button";
+    rejectBtn.className = "btn btn-secondary btn-sm";
+    rejectBtn.textContent = "Reject";
+    rejectBtn.addEventListener("click", async () => {
+      rejectBtn.disabled = true;
+      try {
+        await handleModerate(g, "rejected");
+      } catch (err) {
+        setAdminMsg(err.message || "Failed to reject gesture", "error");
+        rejectBtn.disabled = false;
+      }
+    });
+    actions.appendChild(rejectBtn);
+  }
+
+  const removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.className = "btn btn-danger-soft btn-sm";
+  removeBtn.textContent = "Remove";
+  removeBtn.addEventListener("click", () => {
+    requestRemoveGesture({
+      displayName: g.name,
+      closePreview: false,
+      onRemove: async () => {
+        try {
+          await deleteCloudGesture(g.id);
+          await loadAdminData();
+          setAdminMsg(`Removed "${g.name}"`, "ok");
+          return true;
+        } catch (err) {
+          setAdminMsg(err.message || "Failed to delete gesture", "error");
+          return false;
+        }
+      },
+    });
+  });
+  actions.appendChild(removeBtn);
+
+  row.append(main, actions);
+  return row;
+}
+
+function buildAdminUserRow(u) {
+  const row = document.createElement("div");
+  row.className = "admin-row";
+
+  const main = document.createElement("div");
+  main.className = "admin-row-main";
+
+  const avatar = document.createElement("span");
+  avatar.className = "admin-user-avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = String(u.name || u.email || u.userId).trim().charAt(0).toUpperCase();
+
+  const info = document.createElement("div");
+  info.className = "admin-row-info";
+
+  const title = document.createElement("div");
+  title.className = "admin-row-title";
+  const nameSpan = document.createElement("span");
+  nameSpan.textContent = u.name || u.email || u.userId;
+  const tag = document.createElement("span");
+  tag.className = `admin-status-tag ${u.role === "admin" ? "approved" : ""}`.trim();
+  tag.textContent = u.role;
+  title.append(nameSpan, tag);
+
+  const meta = document.createElement("div");
+  meta.className = "admin-row-meta";
+  meta.textContent = `${u.email || u.userId}${u.isSelf ? " (You)" : ""}`;
+
+  info.append(title, meta);
+  main.append(avatar, info);
+
+  const actions = document.createElement("div");
+  actions.className = "admin-row-actions";
+
+  const select = document.createElement("select");
+  select.className = "admin-role-select";
+  select.setAttribute("aria-label", `Role for ${u.email || u.name || u.userId}`);
+  select.add(new Option("user", "user"));
+  select.add(new Option("admin", "admin"));
+  select.value = u.role;
+  select.disabled = Boolean(u.isSelf);
+
+  select.addEventListener("change", async () => {
+    const prevRole = u.role;
+    const nextRole = select.value === "admin" ? "admin" : "user";
+    select.disabled = true;
+    try {
+      const resp = await updateAdminUserRole(u.userId, nextRole);
+      u.role = resp.user?.role || nextRole;
+      tag.textContent = u.role;
+      tag.className = `admin-status-tag ${u.role === "admin" ? "approved" : ""}`.trim();
+      renderUserStats();
+      setAdminMsg(`Updated ${u.email || u.name || "user"} role to ${u.role}`, "ok");
+    } catch (err) {
+      select.value = prevRole;
+      setAdminMsg(err.message || "Failed to update role", "error");
+    } finally {
+      select.disabled = Boolean(u.isSelf);
+    }
+  });
+
+  actions.appendChild(select);
+  row.append(main, actions);
+  return row;
+}
+
+function renderUserStats() {
+  if (!adminUsersLoaded) return;
+  const adminCount = adminUsers.filter((u) => u.role === "admin").length;
+  const normalCount = adminUsers.length - adminCount;
+  if (statUsers) statUsers.textContent = String(adminUsers.length);
+  if (statUsersSub) statUsersSub.textContent = `${adminCount} Admin • ${normalCount} User`;
+  if (usersCountBadge) usersCountBadge.textContent = String(adminUsers.length);
+}
+
+function renderUsersList() {
+  if (!usersList) return;
+  if (!adminUsersLoaded) return;
+  const q = (userSearchInput?.value || "").trim().toLowerCase();
+  const filtered = q
+    ? adminUsers.filter(
+        (u) =>
+          String(u.name || "").toLowerCase().includes(q) ||
+          String(u.email || "").toLowerCase().includes(q) ||
+          String(u.role || "").toLowerCase().includes(q)
+      )
+    : adminUsers;
+
+  usersList.innerHTML = "";
+  if (filtered.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent = q ? "No users match your search." : "No registered users found.";
+    usersList.appendChild(empty);
+    return;
+  }
+  for (const u of filtered) {
+    usersList.appendChild(buildAdminUserRow(u));
+  }
+}
+
+function renderPublicList(publicGestures) {
+  if (!publicList) return;
+  const nonPending = publicGestures.filter((g) => g.status !== "pending");
+  const visible =
+    publicFilter === "all" ? nonPending : nonPending.filter((g) => g.status === publicFilter);
+
+  if (publicCountBadge) publicCountBadge.textContent = String(nonPending.length);
+
+  publicList.innerHTML = "";
+  if (visible.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "admin-empty";
+    empty.textContent =
+      publicFilter === "approved"
+        ? "No approved public gestures yet."
+        : publicFilter === "rejected"
+        ? "No rejected public gestures."
+        : "No approved or rejected public gestures yet.";
+    publicList.appendChild(empty);
+    return;
+  }
+  for (const g of visible) {
+    publicList.appendChild(buildAdminGestureRow(g));
+  }
+}
+
+function renderAdminDashboard() {
+  if (!adminPanel) return;
+  if (!isAdmin) {
+    adminPanel.hidden = true;
+    return;
+  }
+
+  if (adminAccessState) adminAccessState.hidden = true;
+  adminPanel.hidden = false;
+
+  const publicGestures = cloudGestures.filter((g) => g.visibility === "public");
+  const pendingGestures = publicGestures.filter((g) => g.status === "pending");
+  const approvedGestures = publicGestures.filter((g) => g.status === "approved");
+  const rejectedGestures = publicGestures.filter((g) => g.status === "rejected");
+
+  if (statPending) statPending.textContent = String(pendingGestures.length);
+  if (statApproved) statApproved.textContent = String(approvedGestures.length);
+  if (statRejected) statRejected.textContent = String(rejectedGestures.length);
+
+  if (adminPendingBadge) {
+    adminPendingBadge.textContent = `${pendingGestures.length} Pending`;
+    adminPendingBadge.classList.toggle("is-clear", pendingGestures.length === 0);
+  }
+
+  if (pendingList) {
+    pendingList.innerHTML = "";
+    if (pendingGestures.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "admin-empty";
+      empty.textContent = "All caught up — no pending public submissions waiting for approval.";
+      pendingList.appendChild(empty);
+    } else {
+      for (const g of pendingGestures) pendingList.appendChild(buildAdminGestureRow(g));
+    }
+  }
+
+  renderPublicList(publicGestures);
+  renderUserStats();
+  renderUsersList();
+}
+
+async function loadAdminUsers() {
+  if (!isAdmin) return;
+  try {
+    const data = await fetchAdminUsers();
+    adminUsers = Array.isArray(data.users) ? data.users : [];
+    adminUsersLoaded = true;
+    renderUserStats();
+    renderUsersList();
+  } catch (err) {
+    setAdminMsg(err.message || "Failed to load users", "error");
+  }
+}
+
+const ADMIN_DATA_CACHE_KEY = "signbridge_admin_data_v1";
+
+function loadCachedAdminSnapshot(userId) {
+  if (!userId) return null;
+  try {
+    const raw = sessionStorage.getItem(ADMIN_DATA_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && String(parsed.userId) === String(userId)) return parsed;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function saveCachedAdminSnapshot(userId, gestures, users) {
+  if (!userId) return;
+  try {
+    sessionStorage.setItem(
+      ADMIN_DATA_CACHE_KEY,
+      JSON.stringify({ userId: String(userId), gestures, users })
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearAdminCaches() {
+  document.documentElement.classList.remove("is-admin-cached");
+  try {
+    localStorage.removeItem("signbridge_admin_hint_v1");
+    sessionStorage.removeItem(ADMIN_DATA_CACHE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+async function loadAdminData() {
+  const cachedUser = getCachedUserHint();
+  const hasCachedAdmin = Boolean(
+    cachedUser?.id && localStorage.getItem("signbridge_admin_hint_v1") === String(cachedUser.id)
+  );
+  if (hasCachedAdmin) {
+    isAdmin = true;
+    document.documentElement.classList.add("is-admin-cached");
+    if (adminAccessState) adminAccessState.hidden = true;
+    if (adminPanel) adminPanel.hidden = false;
+    const snap = loadCachedAdminSnapshot(cachedUser.id);
+    if (snap) {
+      cloudGestures = Array.isArray(snap.gestures) ? snap.gestures : [];
+      if (Array.isArray(snap.users)) {
+        adminUsers = snap.users;
+        adminUsersLoaded = true;
+      }
+      renderAdminDashboard();
+    }
+  }
+
+  try {
+    const [session, gesturesRes, usersRes] = await Promise.all([
+      getSession(),
+      fetchCloudGestures({ includeAdmin: true }),
+      hasCachedAdmin ? fetchAdminUsers().catch(() => null) : Promise.resolve(null),
+    ]);
+
+    if (!session?.user) {
+      isAdmin = false;
+      adminUsers = [];
+      adminUsersLoaded = false;
+      clearAdminCaches();
+      showAccessGate("Sign In Required", "Sign in with an admin account to access the Admin Console.", true);
+      return;
+    }
+
+    isAdmin = Boolean(gesturesRes?.isAdmin);
+    if (!isAdmin) {
+      cloudGestures = [];
+      adminUsers = [];
+      adminUsersLoaded = false;
+      clearAdminCaches();
+      showAccessGate("Admin Access Required", "Your account does not have admin permissions.", true);
+      return;
+    }
+
+    document.documentElement.classList.add("is-admin-cached");
+    if (session.user.id) {
+      localStorage.setItem("signbridge_admin_hint_v1", String(session.user.id));
+    }
+
+    cloudGestures = Array.isArray(gesturesRes.gestures) ? gesturesRes.gestures : [];
+    if (usersRes && Array.isArray(usersRes.users)) {
+      adminUsers = usersRes.users;
+      adminUsersLoaded = true;
+    }
+    renderAdminDashboard();
+    if (!adminUsersLoaded) {
+      await loadAdminUsers();
+    }
+    saveCachedAdminSnapshot(session.user.id, cloudGestures, adminUsers);
+  } catch (err) {
+    if (isAdmin) {
+      setAdminMsg(err.message || "Failed to load admin data", "error");
+    } else {
+      showAccessGate("Unable to Load Admin Console", err.message || "Please refresh and try again.", true);
+    }
+  }
+}
+
+for (const btn of publicFilterButtons) {
+  btn.addEventListener("click", () => {
+    publicFilter = btn.dataset.publicFilter || "all";
+    for (const other of publicFilterButtons) {
+      other.classList.toggle("active", other === btn);
+    }
+    renderPublicList(cloudGestures.filter((g) => g.visibility === "public"));
+  });
+}
+
+userSearchInput?.addEventListener("input", renderUsersList);
+
+adminRefreshBtn?.addEventListener("click", async () => {
+  if (!isAdmin) return;
+  adminRefreshBtn.disabled = true;
+  setAdminMsg("Refreshing...");
+  try {
+    await loadAdminData();
+    setAdminMsg("Updated", "ok");
+  } finally {
+    adminRefreshBtn.disabled = false;
+  }
+});
+
+window.addEventListener("signbridge:authchange", () => {
+  loadAdminData();
+});
+
+loadAdminData();

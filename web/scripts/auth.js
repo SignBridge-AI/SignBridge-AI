@@ -1,0 +1,255 @@
+let configPromise = null;
+let cachedSession = null;
+let inFlightSessionPromise = null;
+let cachedToken = null;
+let tokenFetchedAt = 0;
+let inFlightTokenPromise = null;
+
+const TOKEN_TTL_MS = 4 * 60 * 1000;
+const AUTH_HINT_KEY = "signbridge_auth_hint_v1";
+const AUTH_CFG_KEY = "signbridge_auth_cfg_v1";
+
+/** Returns last known non-sensitive UI user profile ({ name, email, image }) for instant navbar hydration. */
+export function getCachedUserHint() {
+  try {
+    const raw = localStorage.getItem(AUTH_HINT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && (parsed.name || parsed.email) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveUserHint(user) {
+  try {
+    if (user && (user.name || user.email)) {
+      localStorage.setItem(
+        AUTH_HINT_KEY,
+        JSON.stringify({
+          id: user.id || null,
+          name: user.name || null,
+          email: user.email || null,
+          image: user.image || null,
+          emailVerified: Boolean(user.emailVerified),
+          createdAt: user.createdAt || null,
+        })
+      );
+    } else {
+      localStorage.removeItem(AUTH_HINT_KEY);
+      localStorage.removeItem("signbridge_admin_hint_v1");
+      sessionStorage.removeItem("signbridge_admin_data_v1");
+      document.documentElement.classList.remove("is-admin-cached");
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/** Loads public Neon Auth availability from /api/auth/config (with sessionStorage fast-path). */
+export async function getAuthConfig() {
+  if (!configPromise) {
+    try {
+      const cached = sessionStorage.getItem(AUTH_CFG_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed.enabled === "boolean") {
+          configPromise = Promise.resolve(parsed);
+          return configPromise;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    configPromise = fetch("./api/auth/config", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { enabled: false, authUrl: null }))
+      .then((cfg) => {
+        try {
+          sessionStorage.setItem(AUTH_CFG_KEY, JSON.stringify(cfg));
+        } catch {
+          // ignore
+        }
+        return cfg;
+      })
+      .catch(() => ({ enabled: false, authUrl: null }));
+  }
+  return configPromise;
+}
+
+function notifyAuthChange(detail) {
+  window.dispatchEvent(new CustomEvent("signbridge:authchange", { detail }));
+}
+
+async function authFetch(path, options = {}) {
+  const cfg = await getAuthConfig();
+  if (!cfg.enabled) {
+    throw new Error("Cloud authentication is not configured yet");
+  }
+  // Route through same-origin /api/auth proxy so session cookies work cleanly on localhost & prod
+  const url = `./api/auth${path}`;
+  const res = await fetch(url, {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || data?.error || `Auth request failed (${res.status})`);
+  }
+  return data;
+}
+
+function consumeVerifierFromUrl() {
+  const url = new URL(window.location.href);
+  const verifier = url.searchParams.get("neon_auth_session_verifier");
+  if (!verifier) return null;
+  url.searchParams.delete("neon_auth_session_verifier");
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  return verifier;
+}
+
+/** Retrieves the active Neon Auth session (exchanging OAuth verifier once if present). */
+export async function getSession(forceRefresh = false) {
+  const verifier = consumeVerifierFromUrl();
+
+  if (!forceRefresh && !verifier && cachedSession !== null) {
+    return cachedSession;
+  }
+
+  if (inFlightSessionPromise && !forceRefresh) {
+    return inFlightSessionPromise;
+  }
+
+  inFlightSessionPromise = (async () => {
+    const cfg = await getAuthConfig();
+    if (!cfg.enabled) {
+      cachedSession = null;
+      return null;
+    }
+    try {
+      const qs = verifier
+        ? `?neon_auth_session_verifier=${encodeURIComponent(verifier)}`
+        : "";
+      const data = await authFetch(`/get-session${qs}`, { method: "GET" });
+      cachedSession = data?.user ? data : null;
+      saveUserHint(cachedSession?.user || null);
+      if (!cachedSession) {
+        cachedToken = null;
+        tokenFetchedAt = 0;
+      } else if (verifier) {
+        notifyAuthChange({ user: cachedSession.user });
+      }
+      return cachedSession;
+    } catch {
+      cachedSession = null;
+      cachedToken = null;
+      tokenFetchedAt = 0;
+      return null;
+    } finally {
+      inFlightSessionPromise = null;
+    }
+  })();
+
+  return inFlightSessionPromise;
+}
+
+/** Retrieves a short-lived EdDSA JWT from Neon Auth for API Authorization headers. */
+export async function getJwtToken(forceRefresh = false) {
+  if (!forceRefresh && cachedToken && Date.now() - tokenFetchedAt < TOKEN_TTL_MS) {
+    return cachedToken;
+  }
+  if (!forceRefresh && inFlightTokenPromise) {
+    return inFlightTokenPromise;
+  }
+  const cfg = await getAuthConfig();
+  if (!cfg.enabled) return null;
+
+  inFlightTokenPromise = (async () => {
+    try {
+      const data = await authFetch("/token", { method: "GET" });
+      const token = data?.token || null;
+      cachedToken = token;
+      tokenFetchedAt = token ? Date.now() : 0;
+      return token;
+    } catch {
+      cachedToken = null;
+      tokenFetchedAt = 0;
+      return null;
+    } finally {
+      inFlightTokenPromise = null;
+    }
+  })();
+
+  return inFlightTokenPromise;
+}
+
+export async function signInWithEmail(email, password) {
+  const data = await authFetch("/sign-in/email", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+  cachedSession = null;
+  cachedToken = null;
+  const session = await getSession(true);
+  const user = session?.user || data?.user || null;
+  if (user && !cachedSession) {
+    cachedSession = { user };
+  }
+  saveUserHint(user);
+  notifyAuthChange({ user });
+  return { session: cachedSession, user };
+}
+
+export async function signUpWithEmail(name, email, password) {
+  const data = await authFetch("/sign-up/email", {
+    method: "POST",
+    body: JSON.stringify({ name, email, password }),
+  });
+  cachedSession = null;
+  cachedToken = null;
+  const session = await getSession(true);
+  const user = session?.user || (data?.token && data?.user ? data.user : null);
+
+  if (user) {
+    if (!cachedSession) cachedSession = { user };
+    saveUserHint(user);
+    notifyAuthChange({ user });
+    return { session: cachedSession, user, verificationRequired: false };
+  }
+
+  return {
+    session: null,
+    user: null,
+    verificationRequired: Boolean(data?.user),
+    email: data?.user?.email || email,
+  };
+}
+
+export async function signInWithGoogle() {
+  const data = await authFetch("/sign-in/social", {
+    method: "POST",
+    body: JSON.stringify({
+      provider: "google",
+      callbackURL: window.location.href,
+    }),
+  });
+  if (data?.url) {
+    window.location.href = data.url;
+  }
+  return data;
+}
+
+export async function signOutUser() {
+  try {
+    await authFetch("/sign-out", { method: "POST", body: "{}" });
+  } finally {
+    cachedSession = null;
+    cachedToken = null;
+    tokenFetchedAt = 0;
+    saveUserHint(null);
+    notifyAuthChange({ user: null });
+  }
+}

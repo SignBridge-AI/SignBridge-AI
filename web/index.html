@@ -1,365 +1,384 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SignBridge AI — Real-Time Sign, Gesture &amp; Emotion Recognition</title>
-    <meta
-      name="description"
-      content="Real-time Indian Sign Language (1–9, A–Z), 50 everyday hand gestures, and facial emotion detection directly in your browser."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
-    <link rel="icon" href="./favicon.ico" />
-    <link rel="manifest" href="./site.webmanifest" />
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
-          <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
-          <h1 class="sr-only">SignBridge AI</h1>
-        </a>
-        <nav class="topnav" aria-label="Primary">
-          <a href="./index.html" class="nav-link active" aria-current="page">Home</a>
-          <a href="./detect.html" class="nav-link">Live Detection</a>
-          <a href="./signs.html" class="nav-link">Sign Reference</a>
-          <a href="./about.html" class="nav-link">About</a>
-        </nav>
-        <div class="topbar-right">
-          <a href="./detect.html" class="btn btn-primary btn-sm nav-cta-btn">
-            <span>Try Now</span>
-            <svg class="nav-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignBridge AI — Real-Time Sign, Gesture &amp; Emotion Recognition</title>
+  <meta name="description"
+    content="Real-time Indian Sign Language (1–9, A–Z), 50 everyday hand gestures, and facial emotion detection directly in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link active" aria-current="page">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
+      </nav>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Signin/Login</span>
+        </button>
+        <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");if(!u||(!u.name&&!u.email))return;var aid=localStorage.getItem("signbridge_admin_hint_v1");var na=document.getElementById("navAdminLink");if(na&&u.id&&aid===String(u.id))na.hidden=false;var b=document.getElementById("navAuthBtn");if(!b)return;var s=String(u.name||u.email).split(" ")[0];var d=s.length>14?s.slice(0,12)+"…":s;var k=(u.name||"")+"|"+(u.email||"")+"|"+(u.image||"");var a=document.createElement("span");a.className="nav-user-avatar";a.setAttribute("aria-hidden","true");var init=String(u.name||u.email).trim().charAt(0).toUpperCase();if(u.image){var im=document.createElement("img");im.className="user-avatar-img";im.alt="";im.referrerPolicy="no-referrer";im.src=u.image;im.onerror=function(){a.textContent=init};a.appendChild(im)}else{a.textContent=init}var l=document.createElement("span");l.id="navAuthLabel";l.textContent=d;var c=document.createElementNS("http://www.w3.org/2000/svg","svg");c.setAttribute("class","nav-profile-caret");c.setAttribute("viewBox","0 0 20 20");c.setAttribute("fill","none");c.setAttribute("stroke","currentColor");c.setAttribute("stroke-width","2");c.setAttribute("aria-hidden","true");var p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M6 8l4 4 4-4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");c.appendChild(p);b.replaceChildren(a,l,c);b.dataset.authKey=k;b.classList.add("is-signed-in")}catch(e){}})();</script>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link active" aria-current="page">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+  <main class="landing-shell">
+    <section class="hero-section">
+      <div class="hero-copy">
+        <span class="hero-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          On-Device AI • Private &amp; Instant
+        </span>
+        <h2 class="hero-title">
+          Bridge Every <span class="hero-accent">Sign &amp; Expression</span> in Real Time
+        </h2>
+        <p class="hero-subtitle">
+          Translate 50 everyday hand gestures, 35 Indian Sign Language signs (1–9, A–Z),
+          and 7 facial emotions directly in your browser using your webcam.
+        </p>
+        <div class="hero-actions">
+          <a href="./detect.html" class="btn btn-primary hero-cta">
+            Start Live Detection
+            <svg class="cta-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path d="M4.5 10h11m0 0L11 5.5M15.5 10L11 14.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </a>
-          <button
-            id="mobileMenuBtn"
-            type="button"
-            class="mobile-menu-btn"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobileNavDrawer"
-          >
-            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
-            </svg>
-            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
-            </svg>
-          </button>
+          <a href="./signs.html" class="btn btn-secondary hero-cta">Browse Sign Reference</a>
+        </div>
+        <div class="hero-stats" aria-label="Supported capabilities">
+          <div class="stat-item">
+            <span class="stat-num">50</span>
+            <span class="stat-label">Hand Gestures</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">35</span>
+            <span class="stat-label">ISL Signs (1–9, A–Z)</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">7</span>
+            <span class="stat-label">Facial Emotions</span>
+          </div>
         </div>
       </div>
 
-      <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
-        <a href="./index.html" class="mobile-nav-link active" aria-current="page">
-          <span class="mobile-nav-icon" aria-hidden="true">
+      <div class="card hero-showcase" aria-label="Gesture preview gallery">
+        <div class="showcase-head">
+          <div class="showcase-head-left">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="showcase-title">Studio Gesture Pack</span>
+          </div>
+          <a href="./signs.html" class="showcase-link">View all 85 →</a>
+        </div>
+        <div class="showcase-grid">
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/Hello.webp" alt="Hello sign" />
+            </div>
+            <span>Hello</span>
+          </div>
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/Namaste.webp" alt="Namaste sign" />
+            </div>
+            <span>Namaste</span>
+          </div>
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/ThankYou.webp" alt="ThankYou sign" />
+            </div>
+            <span>ThankYou</span>
+          </div>
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/Heart.webp" alt="Heart sign" />
+            </div>
+            <span>Heart</span>
+          </div>
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/ILoveYou.webp" alt="ILoveYou sign" />
+            </div>
+            <span>ILoveYou</span>
+          </div>
+          <div class="showcase-tile">
+            <div class="showcase-tile-media img-skeleton-frame is-loading">
+              <img src="./assets/gestures/OK.webp" alt="OK sign" />
+            </div>
+            <span>OK</span>
+          </div>
+        </div>
+        <div class="showcase-meter">
+          <div class="meter-item">
+            <span class="meter-label">Gesture</span>
+            <span class="meter-val blue">Hello · 97%</span>
+          </div>
+          <div class="meter-item">
+            <span class="meter-label">Emotion</span>
+            <span class="meter-val green">Happy · 94%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="featuresHeading">
+      <div class="section-head">
+        <h3 id="featuresHeading">Everything Needed for Sign &amp; Expression Translation</h3>
+        <p>Lightweight models run locally on your device for instant feedback on desktop and mobile.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card feature-card">
+          <div class="feature-icon blue" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6m0 0V5a2 2 0 00-4 0v9m0 0l-1.4-1.4a2 2 0 00-2.8 2.8l4.5 4.5A4 4 0 009.1 21H15a5 5 0 005-5v-5a2 2 0 00-2-2z"
+                stroke-linecap="round" stroke-linejoin="round" />
             </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Home</span>
-            <span class="mobile-nav-sub">Overview &amp; quick start</span>
-          </span>
-        </a>
-        <a href="./detect.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Live Detection</span>
-            <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
-          </span>
-        </a>
-        <a href="./signs.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
+          </div>
+          <h4>50 Everyday Gestures</h4>
+          <p>
+            Recognize 1-hand and 2-hand gestures including Hello, Namaste, Yes, Bad, Help,
+            Heart, Water, Eat, CallMe, and custom photo uploads.
+          </p>
+        </article>
+
+        <article class="card feature-card">
+          <div class="feature-icon indigo" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
               <rect x="3" y="3" width="7" height="7" rx="1.5" />
               <rect x="14" y="3" width="7" height="7" rx="1.5" />
               <rect x="3" y="14" width="7" height="7" rx="1.5" />
               <rect x="14" y="14" width="7" height="7" rx="1.5" />
             </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Sign Reference</span>
-            <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
-          </span>
-        </a>
-        <a href="./about.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">About</span>
-            <span class="mobile-nav-sub">Project stack &amp; developer</span>
-          </span>
-        </a>
-      </nav>
-    </header>
-    <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
-
-    <main class="landing-shell">
-      <section class="hero-section">
-        <div class="hero-copy">
-          <span class="hero-pill">
-            <span class="live-dot" aria-hidden="true"></span>
-            On-Device AI • Private &amp; Instant
-          </span>
-          <h2 class="hero-title">
-            Bridge Every <span class="hero-accent">Sign &amp; Expression</span> in Real Time
-          </h2>
-          <p class="hero-subtitle">
-            Translate 50 everyday hand gestures, 35 Indian Sign Language signs (1–9, A–Z),
-            and 7 facial emotions directly in your browser using your webcam.
+          </div>
+          <h4>ISL Fingerspelling (1–9, A–Z)</h4>
+          <p>
+            Dual-hand 156-D landmark classifier builds words in real time with Space,
+            Backspace, Copy, and built-in voice playback.
           </p>
-          <div class="hero-actions">
-            <a href="./detect.html" class="btn btn-primary hero-cta">
-              Start Live Detection
-              <svg class="cta-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M4.5 10h11m0 0L11 5.5M15.5 10L11 14.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-            <a href="./signs.html" class="btn btn-secondary hero-cta">Browse Sign Reference</a>
+        </article>
+
+        <article class="card feature-card">
+          <div class="feature-icon green" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9 10h.01M15 10h.01M8.5 14.5a4 4 0 007 0" stroke-linecap="round" />
+            </svg>
           </div>
-          <div class="hero-stats" aria-label="Supported capabilities">
-            <div class="stat-item">
-              <span class="stat-num">50</span>
-              <span class="stat-label">Hand Gestures</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num">35</span>
-              <span class="stat-label">ISL Signs (1–9, A–Z)</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-num">7</span>
-              <span class="stat-label">Facial Emotions</span>
-            </div>
-          </div>
+          <h4>Facial Emotion Tracking</h4>
+          <p>
+            Simultaneously detects 7 facial expressions—happy, neutral, surprise, sad,
+            angry, fear, and disgust—alongside hand signs.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="howHeading">
+      <div class="section-head">
+        <h3 id="howHeading">How It Works</h3>
+      </div>
+      <div class="steps-grid">
+        <div class="card step-card">
+          <span class="step-num">01</span>
+          <h4>Start Your Camera</h4>
+          <p>Open Live Detection and allow camera access. Frames process strictly inside your browser.</p>
         </div>
-
-        <div class="card hero-showcase" aria-label="Gesture preview gallery">
-          <div class="showcase-head">
-            <div class="showcase-head-left">
-              <span class="live-dot" aria-hidden="true"></span>
-              <span class="showcase-title">Studio Gesture Pack</span>
-            </div>
-            <a href="./signs.html" class="showcase-link">View all 85 →</a>
-          </div>
-          <div class="showcase-grid">
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/Hello.webp" alt="Hello sign" />
-              </div>
-              <span>Hello</span>
-            </div>
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/Namaste.webp" alt="Namaste sign" />
-              </div>
-              <span>Namaste</span>
-            </div>
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/ThankYou.webp" alt="ThankYou sign" />
-              </div>
-              <span>ThankYou</span>
-            </div>
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/Heart.webp" alt="Heart sign" />
-              </div>
-              <span>Heart</span>
-            </div>
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/ILoveYou.webp" alt="ILoveYou sign" />
-              </div>
-              <span>ILoveYou</span>
-            </div>
-            <div class="showcase-tile">
-              <div class="showcase-tile-media img-skeleton-frame is-loading">
-                <img src="./assets/gestures/OK.webp" alt="OK sign" />
-              </div>
-              <span>OK</span>
-            </div>
-          </div>
-          <div class="showcase-meter">
-            <div class="meter-item">
-              <span class="meter-label">Gesture</span>
-              <span class="meter-val blue">Hello · 97%</span>
-            </div>
-            <div class="meter-item">
-              <span class="meter-label">Emotion</span>
-              <span class="meter-val green">Happy · 94%</span>
-            </div>
-          </div>
+        <div class="card step-card">
+          <span class="step-num">02</span>
+          <h4>Pick Detection Mode</h4>
+          <p>Switch cleanly between Gestures, ISL (1–9, A–Z), or Emotion-only mode at any time.</p>
         </div>
-      </section>
-
-      <section class="landing-section" aria-labelledby="featuresHeading">
-        <div class="section-head">
-          <h3 id="featuresHeading">Everything Needed for Sign &amp; Expression Translation</h3>
-          <p>Lightweight models run locally on your device for instant feedback on desktop and mobile.</p>
-        </div>
-
-        <div class="features-grid">
-          <article class="card feature-card">
-            <div class="feature-icon blue" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6m0 0V5a2 2 0 00-4 0v9m0 0l-1.4-1.4a2 2 0 00-2.8 2.8l4.5 4.5A4 4 0 009.1 21H15a5 5 0 005-5v-5a2 2 0 00-2-2z" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <h4>50 Everyday Gestures</h4>
-            <p>
-              Recognize 1-hand and 2-hand gestures including Hello, Namaste, Yes, Bad, Help,
-              Heart, Water, Eat, CallMe, and custom photo uploads.
-            </p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon indigo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              </svg>
-            </div>
-            <h4>ISL Fingerspelling (1–9, A–Z)</h4>
-            <p>
-              Dual-hand 156-D landmark classifier builds words in real time with Space,
-              Backspace, Copy, and built-in voice playback.
-            </p>
-          </article>
-
-          <article class="card feature-card">
-            <div class="feature-icon green" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9 10h.01M15 10h.01M8.5 14.5a4 4 0 007 0" stroke-linecap="round" />
-              </svg>
-            </div>
-            <h4>Facial Emotion Tracking</h4>
-            <p>
-              Simultaneously detects 7 facial expressions—happy, neutral, surprise, sad,
-              angry, fear, and disgust—alongside hand signs.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="landing-section" aria-labelledby="howHeading">
-        <div class="section-head">
-          <h3 id="howHeading">How It Works</h3>
-        </div>
-        <div class="steps-grid">
-          <div class="card step-card">
-            <span class="step-num">01</span>
-            <h4>Start Your Camera</h4>
-            <p>Open Live Detection and allow camera access. Frames process strictly inside your browser.</p>
-          </div>
-          <div class="card step-card">
-            <span class="step-num">02</span>
-            <h4>Pick Detection Mode</h4>
-            <p>Switch cleanly between Gestures, ISL (1–9, A–Z), or Emotion-only mode at any time.</p>
-          </div>
-          <div class="card step-card">
-            <span class="step-num">03</span>
-            <h4>Spell &amp; Speak</h4>
-            <p>Watch live confidence bars, build text automatically, copy sentences, or tap Speak.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="card cta-banner">
-        <div>
-          <h3>Ready to Try SignBridge AI?</h3>
-          <p>Start live webcam detection or inspect all 85 built-in visual references.</p>
-        </div>
-        <div class="hero-actions">
-          <a href="./detect.html" class="btn btn-primary hero-cta">Open Live Detection</a>
-          <a href="./signs.html" class="btn btn-ghost hero-cta">Sign Reference</a>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-container">
-        <div class="footer-main">
-          <div class="footer-brand">
-            <a href="./index.html" class="footer-logo" aria-label="SignBridge AI Home">
-              <img src="./logo.png" alt="SignBridge AI" class="footer-logo-img" />
-            </a>
-            <p class="footer-tagline">
-              Real-time sign language, gesture &amp; emotion recognition in your browser.
-            </p>
-            <div class="footer-socials" aria-label="Developer social links">
-              <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Portfolio varshaa.tech">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
-                </svg>
-              </a>
-              <a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                </svg>
-              </a>
-              <a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-              </a>
-              <a href="mailto:varshhhh6@gmail.com" class="footer-social-btn" aria-label="Email varshhhh6@gmail.com">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="footer-col">
-            <h4>Navigation</h4>
-            <ul>
-              <li><a href="./index.html">Home</a></li>
-              <li><a href="./detect.html">Live Detection</a></li>
-              <li><a href="./signs.html">Sign Reference</a></li>
-              <li><a href="./about.html">About</a></li>
-            </ul>
-          </div>
-
-          <div class="footer-col">
-            <h4>Developer</h4>
-            <ul>
-              <li><a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer">varshaa.tech</a></li>
-              <li><a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-              <li><a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-              <li><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-bottom">
-          <span>© <span id="footerYear">2026</span> SignBridge AI · Built by <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-author">Varsha A</a></span>
+        <div class="card step-card">
+          <span class="step-num">03</span>
+          <h4>Spell &amp; Speak</h4>
+          <p>Watch live confidence bars, build text automatically, copy sentences, or tap Speak.</p>
         </div>
       </div>
-    </footer>
+    </section>
 
-    <script type="module" src="./scripts/nav.js"></script>
-  </body>
+    <section class="card cta-banner">
+      <div>
+        <h3>Ready to Try SignBridge AI?</h3>
+        <p>Start live webcam detection or inspect all 85 built-in visual references.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="./detect.html" class="btn btn-primary hero-cta">Open Live Detection</a>
+        <a href="./signs.html" class="btn btn-ghost hero-cta">Sign Reference</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="./index.html" class="footer-logo" aria-label="SignBridge AI Home">
+            <img src="./logo.png" alt="SignBridge AI" class="footer-logo-img" />
+          </a>
+          <p class="footer-tagline">
+            Real-time sign language, gesture &amp; emotion recognition in your browser.
+          </p>
+          <div class="footer-socials" aria-label="Developer social links">
+            <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="Portfolio varshaa.tech">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+              </svg>
+            </a>
+            <a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank" rel="noopener noreferrer"
+              class="footer-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+              </svg>
+            </a>
+            <a href="mailto:varshhhh6@gmail.com" class="footer-social-btn" aria-label="Email varshhhh6@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./detect.html">Live Detection</a></li>
+            <li><a href="./signs.html">Sign Reference</a></li>
+            <li><a href="./about.html">About</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developer</h4>
+          <ul>
+            <li><a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer">varshaa.tech</a></li>
+            <li><a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank"
+                rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> SignBridge AI · Built by <a href="https://www.varshaa.tech"
+            target="_blank" rel="noopener noreferrer" class="footer-author">Varsha A</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/nav.js"></script>
+</body>
+
 </html>

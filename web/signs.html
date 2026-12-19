@@ -1,219 +1,415 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SignBridge AI — Sign Reference</title>
-    <meta
-      name="description"
-      content="Reference gallery for supported hand gestures and Indian Sign Language signs (1–9, A–Z)."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
-    <link rel="icon" href="./favicon.ico" />
-    <link rel="manifest" href="./site.webmanifest" />
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
-          <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
-          <h1 class="sr-only">SignBridge AI</h1>
-        </a>
-        <nav class="topnav" aria-label="Primary">
-          <a href="./index.html" class="nav-link">Home</a>
-          <a href="./detect.html" class="nav-link">Live Detection</a>
-          <a href="./signs.html" class="nav-link active" aria-current="page">Sign Reference</a>
-          <a href="./about.html" class="nav-link">About</a>
-        </nav>
-        <div class="topbar-right">
-          <a href="./detect.html" class="btn btn-primary btn-sm nav-cta-btn">
-            <span>Try Now</span>
-            <svg class="nav-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-          <button
-            id="mobileMenuBtn"
-            type="button"
-            class="mobile-menu-btn"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobileNavDrawer"
-          >
-            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
-            </svg>
-            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round"/>
-            </svg>
-          </button>
-        </div>
-      </div>
 
-      <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
-        <a href="./index.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Home</span>
-            <span class="mobile-nav-sub">Overview &amp; quick start</span>
-          </span>
-        </a>
-        <a href="./detect.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Live Detection</span>
-            <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
-          </span>
-        </a>
-        <a href="./signs.html" class="mobile-nav-link active" aria-current="page">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">Sign Reference</span>
-            <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
-          </span>
-        </a>
-        <a href="./about.html" class="mobile-nav-link">
-          <span class="mobile-nav-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
-            </svg>
-          </span>
-          <span class="mobile-nav-copy">
-            <span class="mobile-nav-title">About</span>
-            <span class="mobile-nav-sub">Project stack &amp; developer</span>
-          </span>
-        </a>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignBridge AI — Sign Reference</title>
+  <meta name="description"
+    content="Reference gallery for supported hand gestures and Indian Sign Language signs (1–9, A–Z)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link active" aria-current="page">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
       </nav>
-    </header>
-    <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
-
-    <div class="app-shell">
-      <section class="card signs-section">
-        <div class="signs-header">
-          <h2>Gestures</h2>
-          <input
-            id="signFilterInput"
-            class="search-input"
-            type="search"
-            placeholder="Search..."
-            aria-label="Filter signs and gestures"
-          />
-        </div>
-        <form id="addGestureForm" class="gesture-form">
-          <input
-            id="gestureNameInput"
-            class="text-input"
-            type="text"
-            maxlength="24"
-            placeholder="Gesture name (e.g. Wave, Good)"
-            required
-          />
-          <label for="gestureFileInput" class="file-picker">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2M10 3v9m0-9L6.5 6.5M10 3l3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span id="gestureFileName" class="file-picker-name">Choose hand photo...</span>
-          </label>
-          <input
-            id="gestureFileInput"
-            class="sr-only"
-            type="file"
-            accept="image/*"
-          />
-          <button id="addGestureBtn" type="submit" class="btn btn-primary btn-sm">
-            Add Gesture
-          </button>
-          <span id="gestureFormMsg" class="form-msg" role="status"></span>
-        </form>
-        <div id="gesturesGrid" class="signs-chip-grid">
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-        </div>
-      </section>
-
-      <section class="card signs-section">
-        <div class="signs-header">
-          <h2>Supported Signs (1–9, A–Z)</h2>
-        </div>
-        <div id="signsGrid" class="signs-chip-grid">
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-          <div class="sign-chip sign-chip-skeleton" aria-hidden="true"><div class="sign-chip-media img-skeleton-frame is-loading"></div><span class="sign-chip-label-skeleton"></span></div>
-        </div>
-      </section>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Signin/Login</span>
+        </button>
+        <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); if (!u || (!u.name && !u.email)) return; var aid = localStorage.getItem("signbridge_admin_hint_v1"); var na = document.getElementById("navAdminLink"); if (na && u.id && aid === String(u.id)) na.hidden = false; var b = document.getElementById("navAuthBtn"); if (!b) return; var s = String(u.name || u.email).split(" ")[0]; var d = s.length > 14 ? s.slice(0, 12) + "…" : s; var k = (u.name || "") + "|" + (u.email || "") + "|" + (u.image || ""); var a = document.createElement("span"); a.className = "nav-user-avatar"; a.setAttribute("aria-hidden", "true"); var init = String(u.name || u.email).trim().charAt(0).toUpperCase(); if (u.image) { var im = document.createElement("img"); im.className = "user-avatar-img"; im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.image; im.onerror = function () { a.textContent = init }; a.appendChild(im) } else { a.textContent = init } var l = document.createElement("span"); l.id = "navAuthLabel"; l.textContent = d; var c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("class", "nav-profile-caret"); c.setAttribute("viewBox", "0 0 20 20"); c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-width", "2"); c.setAttribute("aria-hidden", "true"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 8l4 4 4-4"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); c.appendChild(p); b.replaceChildren(a, l, c); b.dataset.authKey = k; b.classList.add("is-signed-in") } catch (e) { } })();</script>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <dialog id="signPreviewDialog" class="preview-dialog" aria-labelledby="dialogTitle">
-      <div class="dialog-card">
-        <div class="dialog-head">
-          <div class="dialog-title-group">
-            <h3 id="dialogTitle">Sign</h3>
-            <span id="dialogBadge" class="dialog-badge">Gesture</span>
-          </div>
-          <button id="dialogCloseBtn" type="button" class="dialog-close-btn" aria-label="Close preview">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link active" aria-current="page">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
 
-        <div class="dialog-media img-skeleton-frame is-loading">
-          <img id="dialogImg" src="" alt="" class="dialog-img" />
-        </div>
-        <p id="dialogDesc" class="dialog-desc"></p>
-
-        <div class="dialog-actions">
-          <button id="dialogPrevBtn" type="button" class="btn btn-secondary btn-sm">← Previous</button>
-          <button id="dialogNextBtn" type="button" class="btn btn-secondary btn-sm">Next →</button>
+  <div class="app-shell">
+    <section class="card signs-section">
+      <div class="signs-header">
+        <h2>Gestures</h2>
+        <input id="signFilterInput" class="search-input" type="search" placeholder="Search..."
+          aria-label="Filter signs and gestures" />
+      </div>
+      <div id="cloudAccountBar" class="cloud-account-bar">
+        <div class="cloud-account-info">
+          <span class="cloud-dot" aria-hidden="true"></span>
+          <span id="cloudAccountText" class="cloud-account-text">
+            Sign in to upload and save your own custom hand gestures.
+          </span>
         </div>
       </div>
-    </dialog>
 
-    <script type="module" src="./scripts/nav.js"></script>
-    <script type="module" src="./scripts/signs.js"></script>
-  </body>
+      <div id="syncLocalBanner" class="sync-banner" hidden>
+        <span id="syncLocalText">You have local gestures on this device.</span>
+        <button id="syncLocalBtn" type="button" class="btn btn-primary btn-sm">
+          Sync to Cloud
+        </button>
+      </div>
+
+      <form id="addGestureForm" class="gesture-form is-locked" aria-disabled="true">
+        <input id="gestureNameInput" class="text-input" type="text" maxlength="24"
+          placeholder="Gesture name (e.g. Wave, Good)" required disabled tabindex="-1" />
+        <label for="gestureFileInput" class="file-picker" aria-disabled="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2M10 3v9m0-9L6.5 6.5M10 3l3.5 3.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+          <span id="gestureFileName" class="file-picker-name">Choose hand photo...</span>
+        </label>
+        <input id="gestureFileInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled
+          tabindex="-1" />
+        <input id="gestureVisibility" type="hidden" value="private" />
+        <div id="visDropdown" class="mode-dropdown vis-dropdown">
+          <button id="visDropdownTrigger" type="button" class="dropdown-trigger vis-dropdown-trigger"
+            aria-haspopup="listbox" aria-expanded="false" aria-controls="visDropdownMenu" disabled tabindex="-1">
+            <span id="visTriggerIcon" class="dropdown-trigger-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 118 0v4" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span id="visTriggerLabel" class="dropdown-trigger-label">Private (Only Me)</span>
+            <svg class="dropdown-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
+              aria-hidden="true">
+              <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div id="visDropdownMenu" class="dropdown-menu vis-dropdown-menu" role="listbox"
+            aria-label="Gesture visibility" hidden>
+            <button type="button" class="dropdown-option active" data-value="private" data-label="Private (Only Me)"
+              role="option" aria-selected="true">
+              <span class="option-icon blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 118 0v4" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="option-copy">
+                <span class="option-title">Private (Only Me)</span>
+                <span class="option-desc">Saved only to your account</span>
+              </span>
+              <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"
+                aria-hidden="true">
+                <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button type="button" class="dropdown-option" data-value="public" data-label="Public (Community)"
+              role="option" aria-selected="false">
+              <span class="option-icon indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="option-copy">
+                <span class="option-title">Public (Submit for All)</span>
+                <span class="option-desc">Reviewed before appearing to all</span>
+              </span>
+              <svg class="option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"
+                aria-hidden="true">
+                <path d="M5 10.5l3.2 3.2L15 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="addGestureBtn" type="submit" class="btn btn-primary btn-sm" disabled tabindex="-1">
+          Add Gesture
+        </button>
+        <div id="uploadProgressWrap" class="upload-progress-wrap" hidden>
+          <div id="uploadProgressTrack" class="upload-progress-track" role="progressbar" aria-valuemin="0"
+            aria-valuemax="100" aria-valuenow="0">
+            <div id="uploadProgressFill" class="upload-progress-fill"></div>
+          </div>
+          <span id="uploadProgressPct" class="upload-progress-pct">0%</span>
+        </div>
+        <span id="gestureFormMsg" class="form-msg form-msg-below" role="status"></span>
+      </form>
+      <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); var signedIn = Boolean(u && (u.name || u.email)); var bar = document.getElementById("cloudAccountBar"); var form = document.getElementById("addGestureForm"); var scopeBar = document.getElementById("gestureScopeBar"); if (bar) bar.hidden = signedIn; if (scopeBar) scopeBar.hidden = !signedIn; if (form) { form.classList.toggle("is-locked", !signedIn); form.setAttribute("aria-disabled", String(!signedIn)); form.querySelectorAll("input, button").forEach(function (el) { el.disabled = !signedIn; el.tabIndex = signedIn ? 0 : -1; }); } } catch (e) { } })();</script>
+      <div id="gestureScopeBar" class="gesture-scope-bar" role="radiogroup" aria-label="Gesture source mode" hidden>
+        <span class="gesture-scope-label">Active Gestures:</span>
+        <div class="gesture-scope-toggles">
+          <label class="switch-pill">
+            <input type="radio" name="gestureScope" value="private" />
+            <span class="switch-track"></span>
+            <span class="switch-label">Custom (Private)</span>
+          </label>
+          <label class="switch-pill">
+            <input type="radio" name="gestureScope" value="public" />
+            <span class="switch-track"></span>
+            <span class="switch-label">Public</span>
+          </label>
+          <label class="switch-pill">
+            <input type="radio" name="gestureScope" value="both" checked />
+            <span class="switch-track"></span>
+            <span class="switch-label">Both (Private + Public)</span>
+          </label>
+        </div>
+      </div>
+      <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); var signedIn = Boolean(u && (u.name || u.email)); var sb = document.getElementById("gestureScopeBar"); if (sb) sb.hidden = !signedIn; var s = localStorage.getItem("signbridge_gesture_scope_v1") || "both"; var inp = document.querySelector('input[name="gestureScope"][value="' + s + '"]'); if (inp) inp.checked = true; } catch (e) { } })();</script>
+      <div id="gesturesGrid" class="signs-chip-grid">
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card signs-section">
+      <div class="signs-header">
+        <h2>Supported Signs (1–9, A–Z)</h2>
+      </div>
+      <div id="signsGrid" class="signs-chip-grid">
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+        <div class="sign-chip sign-chip-skeleton" aria-hidden="true">
+          <div class="sign-chip-media img-skeleton-frame is-loading"></div><span
+            class="sign-chip-label-skeleton"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="signPreviewDialog" class="preview-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div class="dialog-title-group">
+          <h3 id="dialogTitle">Sign</h3>
+          <span id="dialogBadge" class="dialog-badge">Gesture</span>
+        </div>
+        <button id="dialogCloseBtn" type="button" class="dialog-close-btn" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-media img-skeleton-frame is-loading">
+        <img id="dialogImg" src="" alt="" class="dialog-img" />
+      </div>
+      <p id="dialogDesc" class="dialog-desc"></p>
+
+      <div id="dialogOwnerActions" class="dialog-owner-actions" hidden>
+        <button id="dialogRemoveBtn" type="button" class="btn btn-danger-soft btn-sm">Remove Gesture</button>
+      </div>
+
+      <div id="dialogAdminActions" class="dialog-admin-actions" hidden>
+        <button id="dialogApproveBtn" type="button" class="btn btn-primary btn-sm">Approve Public</button>
+        <button id="dialogRejectBtn" type="button" class="btn btn-secondary btn-sm">Reject</button>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="dialogPrevBtn" type="button" class="btn btn-secondary btn-sm">← Previous</button>
+        <button id="dialogNextBtn" type="button" class="btn btn-secondary btn-sm">Next →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="removeConfirmDialog" class="preview-dialog confirm-dialog" aria-labelledby="removeConfirmTitle">
+    <div class="dialog-card confirm-dialog-card">
+      <div class="confirm-dialog-body">
+        <span class="confirm-dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3 id="removeConfirmTitle" class="confirm-dialog-title">Remove Gesture?</h3>
+        <p id="removeConfirmText" class="confirm-dialog-text">Are you sure you want to remove this gesture?</p>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button id="removeCancelBtn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="removeConfirmBtn" type="button" class="btn btn-danger btn-sm">Confirm Remove</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./scripts/nav.js"></script>
+  <script type="module" src="./scripts/signs.js"></script>
+</body>
+
 </html>

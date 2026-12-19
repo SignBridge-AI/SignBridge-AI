@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignBridge AI — Admin Panel</title>
+  <meta name="description" content="Admin moderation and user role management for SignBridge AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link active" aria-current="page" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
+      </nav>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Signin/Login</span>
+        </button>
+        <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); if (!u || (!u.name && !u.email)) return; var aid = localStorage.getItem("signbridge_admin_hint_v1"); var na = document.getElementById("navAdminLink"); if (na && u.id && aid === String(u.id)) na.hidden = false; var b = document.getElementById("navAuthBtn"); if (!b) return; var s = String(u.name || u.email).split(" ")[0]; var d = s.length > 14 ? s.slice(0, 12) + "…" : s; var k = (u.name || "") + "|" + (u.email || "") + "|" + (u.image || ""); var a = document.createElement("span"); a.className = "nav-user-avatar"; a.setAttribute("aria-hidden", "true"); var init = String(u.name || u.email).trim().charAt(0).toUpperCase(); if (u.image) { var im = document.createElement("img"); im.className = "user-avatar-img"; im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.image; im.onerror = function () { a.textContent = init }; a.appendChild(im) } else { a.textContent = init } var l = document.createElement("span"); l.id = "navAuthLabel"; l.textContent = d; var c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("class", "nav-profile-caret"); c.setAttribute("viewBox", "0 0 20 20"); c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-width", "2"); c.setAttribute("aria-hidden", "true"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 8l4 4 4-4"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); c.appendChild(p); b.replaceChildren(a, l, c); b.dataset.authKey = k; b.classList.add("is-signed-in") } catch (e) { } })();</script>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link active" aria-current="page" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <section id="adminAccessState" class="card signs-section admin-access-card" hidden>
+      <div class="admin-access-body">
+        <h2 id="adminAccessTitle">Admin Access Required</h2>
+        <p id="adminAccessDesc" class="admin-access-desc">Your account does not have admin permissions.</p>
+        <div id="adminAccessActions" class="admin-access-actions">
+          <a href="./signs.html" class="btn btn-primary btn-sm">Back to Sign Reference</a>
+          <a href="./index.html" class="btn btn-secondary btn-sm">Go Home</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="adminPanel" class="admin-dashboard" hidden>
+      <section class="card admin-hero-card">
+        <div class="admin-hero-copy">
+          <div class="admin-panel-title-wrap">
+            <h2 class="admin-hero-title">Admin Console</h2>
+            <span class="admin-role-pill">Admin</span>
+          </div>
+          <p class="admin-hero-sub">Review pending public gestures, manage approved signs, and assign user roles.</p>
+        </div>
+        <div class="admin-hero-actions">
+          <span id="adminPanelMsg" class="form-msg" role="status"></span>
+          <button id="adminRefreshBtn" type="button" class="btn btn-secondary btn-sm admin-refresh-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="admin-stats-grid" aria-label="Admin overview metrics">
+        <div class="card admin-stat-card">
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Pending Approval</span>
+            <strong id="statPending" class="admin-stat-value amber">—</strong>
+            <span class="admin-stat-sub">Awaiting review</span>
+          </div>
+          <span class="admin-stat-icon amber" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="card admin-stat-card">
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Approved Public</span>
+            <strong id="statApproved" class="admin-stat-value emerald">—</strong>
+            <span class="admin-stat-sub">Visible to all users</span>
+          </div>
+          <span class="admin-stat-icon emerald" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8.5 12.5l2.5 2.5 4.8-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="card admin-stat-card">
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Rejected</span>
+            <strong id="statRejected" class="admin-stat-value danger">—</strong>
+            <span class="admin-stat-sub">Hidden from public</span>
+          </div>
+          <span class="admin-stat-icon danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9.5l5 5M14.5 9.5l-5 5" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="card admin-stat-card">
+          <div class="admin-stat-copy">
+            <span class="admin-stat-label">Registered Users</span>
+            <strong id="statUsers" class="admin-stat-value blue">—</strong>
+            <span id="statUsersSub" class="admin-stat-sub">Loading roles...</span>
+          </div>
+          <span class="admin-stat-icon blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+      </section>
+
+      <section class="card admin-section-card">
+        <div class="admin-section-head">
+          <div class="admin-panel-title-wrap">
+            <h3>Pending Public Approvals</h3>
+            <span id="adminPendingBadge" class="admin-count-pill">0 Pending</span>
+          </div>
+        </div>
+        <div id="pendingList" class="admin-panel-body">
+          <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+          <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div class="admin-columns-grid">
+        <section class="card admin-section-card">
+          <div class="admin-section-head">
+            <div class="admin-panel-title-wrap">
+              <h3>Approved &amp; Public Gestures</h3>
+              <span id="publicCountBadge" class="admin-neutral-pill">0</span>
+            </div>
+            <div class="admin-filter-pills" role="group" aria-label="Filter public gestures">
+              <button type="button" class="admin-filter-pill active" data-public-filter="all">All</button>
+              <button type="button" class="admin-filter-pill" data-public-filter="approved">Approved</button>
+              <button type="button" class="admin-filter-pill" data-public-filter="rejected">Rejected</button>
+            </div>
+          </div>
+          <div id="publicList" class="admin-panel-body">
+            <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="card admin-section-card">
+          <div class="admin-section-head">
+            <div class="admin-panel-title-wrap">
+              <h3>Users &amp; Roles</h3>
+              <span id="usersCountBadge" class="admin-neutral-pill">0</span>
+            </div>
+            <input id="userSearchInput" class="search-input admin-user-search" type="search"
+              placeholder="Search user..." aria-label="Filter users by name or email" />
+          </div>
+          <div id="usersList" class="admin-panel-body">
+            <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); var aid = localStorage.getItem("signbridge_admin_hint_v1"); if (u && u.id && aid === String(u.id)) { var p = document.getElementById("adminPanel"); if (p) p.hidden = false; } } catch (e) { } })();</script>
+  </div>
+
+  <dialog id="signPreviewDialog" class="preview-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div class="dialog-title-group">
+          <h3 id="dialogTitle">Gesture</h3>
+          <span id="dialogBadge" class="dialog-badge">Public</span>
+        </div>
+        <button id="dialogCloseBtn" type="button" class="dialog-close-btn" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-media img-skeleton-frame is-loading">
+        <img id="dialogImg" src="" alt="" class="dialog-img" />
+      </div>
+      <p id="dialogDesc" class="dialog-desc"></p>
+
+      <div id="dialogOwnerActions" class="dialog-owner-actions">
+        <button id="dialogRemoveBtn" type="button" class="btn btn-danger-soft btn-sm">Remove Gesture</button>
+      </div>
+
+      <div id="dialogAdminActions" class="dialog-admin-actions">
+        <button id="dialogApproveBtn" type="button" class="btn btn-primary btn-sm">Approve Public</button>
+        <button id="dialogRejectBtn" type="button" class="btn btn-secondary btn-sm">Reject</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="removeConfirmDialog" class="preview-dialog confirm-dialog" aria-labelledby="removeConfirmTitle">
+    <div class="dialog-card confirm-dialog-card">
+      <div class="confirm-dialog-body">
+        <span class="confirm-dialog-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h3 id="removeConfirmTitle" class="confirm-dialog-title">Remove Gesture?</h3>
+        <p id="removeConfirmText" class="confirm-dialog-text">Are you sure you want to remove this gesture?</p>
+      </div>
+      <div class="confirm-dialog-actions">
+        <button id="removeCancelBtn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="removeConfirmBtn" type="button" class="btn btn-danger btn-sm">Confirm Remove</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./scripts/nav.js"></script>
+  <script type="module" src="./scripts/admin.js"></script>
+</body>
+
+</html>

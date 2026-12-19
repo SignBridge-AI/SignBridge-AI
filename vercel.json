@@ -6,6 +6,15 @@
   "cleanUrls": true,
   "headers": [
     {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/",
       "headers": [
         {
@@ -15,7 +24,7 @@
       ]
     },
     {
-      "source": "/:page(detect|signs|about|index.html|detect.html|signs.html|about.html)",
+      "source": "/:page(detect|signs|about|admin|index.html|detect.html|signs.html|about.html|admin.html)",
       "headers": [
         {
           "key": "Cache-Control",
