@@ -53,7 +53,7 @@ export async function getAuthConfig() {
       const cached = sessionStorage.getItem(AUTH_CFG_KEY);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (parsed && typeof parsed.enabled === "boolean") {
+        if (parsed && parsed.enabled === true) {
           configPromise = Promise.resolve(parsed);
           return configPromise;
         }
@@ -64,10 +64,12 @@ export async function getAuthConfig() {
     configPromise = fetch("./api/auth/config", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : { enabled: false, authUrl: null }))
       .then((cfg) => {
-        try {
-          sessionStorage.setItem(AUTH_CFG_KEY, JSON.stringify(cfg));
-        } catch {
-          // ignore
+        if (cfg && cfg.enabled === true) {
+          try {
+            sessionStorage.setItem(AUTH_CFG_KEY, JSON.stringify(cfg));
+          } catch {
+            // ignore
+          }
         }
         return cfg;
       })
