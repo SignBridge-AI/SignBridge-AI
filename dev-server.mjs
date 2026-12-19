@@ -59,7 +59,7 @@ const [
 ] = await Promise.all([
   import("./api/health.js"),
   import("./api/auth/config.js"),
-  import("./api/auth/[...path].js"),
+  import("./lib/auth-proxy.js"),
   import("./api/gestures/index.js"),
   import("./api/gestures/[id].js"),
   import("./api/admin/users.js"),
