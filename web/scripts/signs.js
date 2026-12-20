@@ -3,7 +3,6 @@ import {
   canvasToWebpDataUrl,
   deleteCloudGesture,
   fetchCloudGestures,
-  moderateCloudGesture,
   uploadCloudGesture,
 } from "./gestures-api.js";
 import {
@@ -53,9 +52,6 @@ const dialogImg = document.getElementById("dialogImg");
 const dialogDesc = document.getElementById("dialogDesc");
 const dialogOwnerActions = document.getElementById("dialogOwnerActions");
 const dialogRemoveBtn = document.getElementById("dialogRemoveBtn");
-const dialogAdminActions = document.getElementById("dialogAdminActions");
-const dialogApproveBtn = document.getElementById("dialogApproveBtn");
-const dialogRejectBtn = document.getElementById("dialogRejectBtn");
 const dialogCloseBtn = document.getElementById("dialogCloseBtn");
 const dialogPrevBtn = document.getElementById("dialogPrevBtn");
 const dialogNextBtn = document.getElementById("dialogNextBtn");
@@ -95,7 +91,6 @@ window.addEventListener("storage", (e) => {
 });
 let currentUser = null;
 let cloudEnabled = false;
-let isAdmin = false;
 let imageLandmarker = null;
 let activePreviewIndex = -1;
 let pendingRemoveTask = null;
@@ -116,6 +111,20 @@ function showPreviewEntry(entry) {
   setSkeletonImageSrc(dialogImg, entry.imgSrc, `${entry.displayName} reference sign`);
   dialogDesc.textContent = entry.desc || "";
   dialogDesc.hidden = !entry.desc;
+  if (entry.visibility === "public" && entry.status === "approved") {
+    const credit = document.createElement("span");
+    credit.className = "dialog-upload-credit";
+    credit.textContent = "Uploaded by " + (entry.ownerName || "Community member");
+    const created = new Date(entry.createdAt);
+    if (entry.createdAt && Number.isFinite(created.getTime())) {
+      const time = document.createElement("time");
+      time.dateTime = created.toISOString();
+      time.textContent = uploadDate.format(created) + " · " + uploadTime.format(created);
+      credit.append(time);
+    }
+    dialogDesc.append(credit);
+    dialogDesc.hidden = false;
+  }
 
   if (dialogOwnerActions) {
     dialogOwnerActions.hidden = !entry.removable;
@@ -123,13 +132,6 @@ function showPreviewEntry(entry) {
   if (dialogRemoveBtn) {
     dialogRemoveBtn.disabled = false;
     dialogRemoveBtn.textContent = "Remove Gesture";
-  }
-
-  if (dialogAdminActions) {
-    const canModerate = Boolean(isAdmin && entry.cloudId && entry.visibility === "public");
-    dialogAdminActions.hidden = !canModerate;
-    if (dialogApproveBtn) dialogApproveBtn.hidden = entry.status === "approved";
-    if (dialogRejectBtn) dialogRejectBtn.hidden = entry.status === "rejected";
   }
 
   if (dialogPrevBtn) dialogPrevBtn.disabled = visible.length <= 1;
@@ -164,26 +166,6 @@ previewDialog?.addEventListener("keydown", (e) => {
     stepPreview(1);
   }
 });
-
-async function handleModerate(status) {
-  const visible = getVisibleEntries();
-  const entry = visible[activePreviewIndex];
-  if (!entry?.cloudId) return;
-  try {
-    await moderateCloudGesture(entry.cloudId, status);
-    await refreshCloudGestures();
-    previewDialog?.close();
-    setFormMsg(
-      `${status === "approved" ? "Approved" : "Rejected"} "${entry.displayName}"`,
-      status === "approved" ? "ok" : ""
-    );
-  } catch (err) {
-    setFormMsg(err.message || "Moderation failed", "error");
-  }
-}
-
-dialogApproveBtn?.addEventListener("click", () => handleModerate("approved"));
-dialogRejectBtn?.addEventListener("click", () => handleModerate("rejected"));
 
 function requestRemoveGesture({ displayName, onRemove, closePreview = false }) {
   if (!onRemove) return;
@@ -262,7 +244,6 @@ function setFormMsg(text, kind = "") {
 
 window.addEventListener("signbridge:authchange", async (e) => {
   currentUser = e.detail?.user || null;
-  if (!currentUser) isAdmin = false;
   updateAccountUI();
   await refreshCloudGestures();
 });
@@ -396,6 +377,9 @@ syncLocalBtn?.addEventListener("click", async () => {
   );
 });
 
+const uploadDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const uploadTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+
 function makeCard(
   item,
   { removable = false, onRemove = null, statusPill = null, cloudId = null, status = null, visibility = null } = {}
@@ -449,6 +433,8 @@ function makeCard(
   card.append(media, caption);
 
   const entry = {
+    ownerName: item.ownerName,
+    createdAt: item.createdAt,
     label: displayName.toLowerCase(),
     displayName,
     imgSrc,
@@ -527,11 +513,13 @@ function renderGestures() {
     if (!isPublicItem && !includePrivate) continue;
 
     const { pill, badge } = getCloudPillAndBadge(g);
-    const canDelete = Boolean(g.isOwner || isAdmin);
+    const canDelete = Boolean(g.isOwner);
     const entry = makeCard(
       {
         displayName: g.name,
         imgSrc: g.image,
+        ownerName: g.ownerName,
+        createdAt: g.createdAt,
         badge,
         desc: `${g.handsCount === 2 ? "2-hand" : "1-hand"} ${g.visibility} sign (${g.status})`,
       },
@@ -602,15 +590,11 @@ function renderGestures() {
 }
 
 async function refreshCloudGestures() {
-  const wasAdmin = isAdmin;
-  const data = await fetchCloudGestures({ includeAdmin: wasAdmin });
-  cloudGestures = Array.isArray(data.gestures) ? data.gestures : [];
-  isAdmin = Boolean(data.isAdmin);
-  if (isAdmin && !wasAdmin) {
-    // Re-fetch with admin=1 now that we know user is admin
-    const adminData = await fetchCloudGestures({ includeAdmin: true });
-    cloudGestures = Array.isArray(adminData.gestures) ? adminData.gestures : cloudGestures;
-  }
+  // The moderation queue belongs only in the Admin Panel.
+  const data = await fetchCloudGestures();
+  cloudGestures = Array.isArray(data.gestures)
+    ? data.gestures.filter(g => g.isOwner || (g.visibility === "public" && g.status === "approved"))
+    : [];
   renderGestures();
 }
 

@@ -1059,6 +1059,20 @@ select:focus,
   word-break: break-word;
 }
 
+.dialog-upload-credit {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dialog-upload-credit time {
+  display: block;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .sign-chip.active {
   background: var(--primary-soft);
   border-color: var(--primary);

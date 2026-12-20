@@ -35,6 +35,9 @@ function formatRow(row, imageUrl, currentUserId, includeOwnerInfo = false) {
   if (includeOwnerInfo) {
     base.ownerName = row.owner_name || null;
     base.ownerEmail = row.owner_email || null;
+  } else if (row.visibility === "public" && row.status === "approved") {
+    const name = row.owner_name?.trim();
+    base.ownerName = name && !name.includes("@") ? name : null;
   }
   if (base.handsCount === 2) {
     base.vec156 = vec;
@@ -77,8 +80,9 @@ export default async function handler(req, res) {
         `;
       } else if (user) {
         rows = await sql`
-          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at
-          FROM custom_gestures
+          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at,
+            (SELECT ur.name FROM user_roles ur WHERE ur.user_id = cg.user_id) AS owner_name
+          FROM custom_gestures cg
           WHERE (visibility = 'public' AND status = 'approved')
              OR user_id = ${user.id}
           ORDER BY created_at DESC
@@ -86,8 +90,9 @@ export default async function handler(req, res) {
         `;
       } else {
         rows = await sql`
-          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at
-          FROM custom_gestures
+          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at,
+            (SELECT ur.name FROM user_roles ur WHERE ur.user_id = cg.user_id) AS owner_name
+          FROM custom_gestures cg
           WHERE visibility = 'public' AND status = 'approved'
           ORDER BY created_at DESC
           LIMIT 150
