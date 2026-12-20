@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { authenticateRequest } from "../../lib/auth.js";
 import { ensureSchema, getSql } from "../../lib/db.js";
 import { handleApiError, readJsonBody, sendJson } from "../../lib/http.js";
@@ -50,9 +51,34 @@ function formatRow(row, imageUrl, currentUserId, includeOwnerInfo = false) {
   return base;
 }
 
+let builtinCounts;
+
+async function publicCounts() {
+  if (!builtinCounts) {
+    const gestures = await readFile(new URL("../../web/models/gestures.json", import.meta.url), "utf8");
+    const isl = await readFile(new URL("../../web/models/isl_landmarks_weights.json", import.meta.url), "utf8");
+    builtinCounts = { gestures: JSON.parse(gestures).gestures.length, isl: JSON.parse(isl).classes.length };
+  }
+  let approved = 0;
+  if (process.env.DATABASE_URL && isR2Configured()) {
+    await ensureSchema();
+    const sql = getSql();
+    const [row] = await sql`
+      SELECT count(*)::int AS approved FROM custom_gestures
+      WHERE visibility = 'public' AND status = 'approved'
+    `;
+    approved = row.approved;
+  }
+  const gestures = builtinCounts.gestures + approved;
+  return { gestures, isl: builtinCounts.isl, total: gestures + builtinCounts.isl };
+}
+
 export default async function handler(req, res) {
   try {
     if (req.method === "GET") {
+      if (req.query?.counts === "1") {
+        return sendJson(res, 200, await publicCounts());
+      }
       if (!process.env.DATABASE_URL || !isR2Configured()) {
         return sendJson(res, 200, { configured: false, gestures: [] });
       }
