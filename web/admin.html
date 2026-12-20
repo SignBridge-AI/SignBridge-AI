@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=2" />
+  <link rel="stylesheet" href="./css/styles.css?v=admin10" />
   <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
@@ -36,7 +36,7 @@
       </nav>
       <div class="topbar-right">
         <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
-          <span id="navAuthLabel">Signin/Login</span>
+          <span id="navAuthLabel">Sign In<span class="nav-login-suffix"> / Login</span></span>
         </button>
         <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); if (!u || (!u.name && !u.email)) return; var aid = localStorage.getItem("signbridge_admin_hint_v1"); var na = document.getElementById("navAdminLink"); if (na && u.id && aid === String(u.id)) na.hidden = false; var b = document.getElementById("navAuthBtn"); if (!b) return; var s = String(u.name || u.email).split(" ")[0]; var d = s.length > 14 ? s.slice(0, 12) + "…" : s; var k = (u.name || "") + "|" + (u.email || "") + "|" + (u.image || ""); var a = document.createElement("span"); a.className = "nav-user-avatar"; a.setAttribute("aria-hidden", "true"); var init = String(u.name || u.email).trim().charAt(0).toUpperCase(); if (u.image) { var im = document.createElement("img"); im.className = "user-avatar-img"; im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.image; im.onerror = function () { a.textContent = init }; a.appendChild(im) } else { a.textContent = init } var l = document.createElement("span"); l.id = "navAuthLabel"; l.textContent = d; var c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("class", "nav-profile-caret"); c.setAttribute("viewBox", "0 0 20 20"); c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-width", "2"); c.setAttribute("aria-hidden", "true"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 8l4 4 4-4"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); c.appendChild(p); b.replaceChildren(a, l, c); b.dataset.authKey = k; b.classList.add("is-signed-in") } catch (e) { } })();</script>
         <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
@@ -137,26 +137,17 @@
         <div class="admin-hero-copy">
           <div class="admin-panel-title-wrap">
             <h2 class="admin-hero-title">Admin Console</h2>
-            <span class="admin-role-pill">Admin</span>
           </div>
           <p class="admin-hero-sub">Review pending public gestures, manage approved signs, and assign user roles.</p>
         </div>
-        <div class="admin-hero-actions">
-          <span id="adminPanelMsg" class="form-msg" role="status"></span>
-          <button id="adminRefreshBtn" type="button" class="btn btn-secondary btn-sm admin-refresh-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span>Refresh</span>
-          </button>
-        </div>
+        <span id="adminPanelMsg" class="form-msg" role="status"></span>
       </section>
 
       <section class="admin-stats-grid" aria-label="Admin overview metrics">
         <div class="card admin-stat-card">
           <div class="admin-stat-copy">
             <span class="admin-stat-label">Pending Approval</span>
-            <strong id="statPending" class="admin-stat-value amber">—</strong>
+            <strong id="statPending" class="admin-stat-value amber"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></strong>
             <span class="admin-stat-sub">Awaiting review</span>
           </div>
           <span class="admin-stat-icon amber" aria-hidden="true">
@@ -170,7 +161,7 @@
         <div class="card admin-stat-card">
           <div class="admin-stat-copy">
             <span class="admin-stat-label">Approved Public</span>
-            <strong id="statApproved" class="admin-stat-value emerald">—</strong>
+            <strong id="statApproved" class="admin-stat-value emerald"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></strong>
             <span class="admin-stat-sub">Visible to all users</span>
           </div>
           <span class="admin-stat-icon emerald" aria-hidden="true">
@@ -184,7 +175,7 @@
         <div class="card admin-stat-card">
           <div class="admin-stat-copy">
             <span class="admin-stat-label">Rejected</span>
-            <strong id="statRejected" class="admin-stat-value danger">—</strong>
+            <strong id="statRejected" class="admin-stat-value danger"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></strong>
             <span class="admin-stat-sub">Hidden from public</span>
           </div>
           <span class="admin-stat-icon danger" aria-hidden="true">
@@ -198,8 +189,8 @@
         <div class="card admin-stat-card">
           <div class="admin-stat-copy">
             <span class="admin-stat-label">Registered Users</span>
-            <strong id="statUsers" class="admin-stat-value blue">—</strong>
-            <span id="statUsersSub" class="admin-stat-sub">Loading roles...</span>
+            <strong id="statUsers" class="admin-stat-value blue"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></strong>
+            <span id="statUsersSub" class="admin-stat-sub"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></span>
           </div>
           <span class="admin-stat-icon blue" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -214,8 +205,22 @@
       <section class="card admin-section-card">
         <div class="admin-section-head">
           <div class="admin-panel-title-wrap">
+            <h3>Users &amp; Roles</h3>
+            <span id="usersCountBadge" class="admin-neutral-pill"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></span>
+          </div>
+          <input id="userSearchInput" class="search-input admin-user-search" type="search"
+            placeholder="Search user..." aria-label="Filter users by name or email" />
+        </div>
+        <div id="usersList" class="admin-panel-body">
+          <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <section class="card admin-section-card">
+        <div class="admin-section-head">
+          <div class="admin-panel-title-wrap">
             <h3>Pending Public Approvals</h3>
-            <span id="adminPendingBadge" class="admin-count-pill">0 Pending</span>
+            <span id="adminPendingBadge" class="admin-count-pill"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></span>
           </div>
         </div>
         <div id="pendingList" class="admin-panel-body">
@@ -224,38 +229,22 @@
         </div>
       </section>
 
-      <div class="admin-columns-grid">
-        <section class="card admin-section-card">
-          <div class="admin-section-head">
-            <div class="admin-panel-title-wrap">
-              <h3>Approved &amp; Public Gestures</h3>
-              <span id="publicCountBadge" class="admin-neutral-pill">0</span>
-            </div>
-            <div class="admin-filter-pills" role="group" aria-label="Filter public gestures">
-              <button type="button" class="admin-filter-pill active" data-public-filter="all">All</button>
-              <button type="button" class="admin-filter-pill" data-public-filter="approved">Approved</button>
-              <button type="button" class="admin-filter-pill" data-public-filter="rejected">Rejected</button>
-            </div>
+      <section class="card admin-section-card">
+        <div class="admin-section-head">
+          <div class="admin-panel-title-wrap">
+            <h3>Approved &amp; Public Gestures</h3>
+            <span id="publicCountBadge" class="admin-neutral-pill"><span class="admin-count-skeleton" role="status" aria-label="Loading"></span></span>
           </div>
-          <div id="publicList" class="admin-panel-body">
-            <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+          <div class="admin-filter-pills" role="group" aria-label="Filter public gestures">
+            <button type="button" class="admin-filter-pill active" data-public-filter="all">All</button>
+            <button type="button" class="admin-filter-pill" data-public-filter="approved">Approved</button>
+            <button type="button" class="admin-filter-pill" data-public-filter="rejected">Rejected</button>
           </div>
-        </section>
-
-        <section class="card admin-section-card">
-          <div class="admin-section-head">
-            <div class="admin-panel-title-wrap">
-              <h3>Users &amp; Roles</h3>
-              <span id="usersCountBadge" class="admin-neutral-pill">0</span>
-            </div>
-            <input id="userSearchInput" class="search-input admin-user-search" type="search"
-              placeholder="Search user..." aria-label="Filter users by name or email" />
-          </div>
-          <div id="usersList" class="admin-panel-body">
-            <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
-          </div>
-        </section>
-      </div>
+        </div>
+        <div id="publicList" class="admin-panel-body">
+          <div class="admin-row admin-row-skeleton" aria-hidden="true"></div>
+        </div>
+      </section>
     </div>
     <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); var aid = localStorage.getItem("signbridge_admin_hint_v1"); if (u && u.id && aid === String(u.id)) { var p = document.getElementById("adminPanel"); if (p) p.hidden = false; } } catch (e) { } })();</script>
   </div>
@@ -309,8 +298,29 @@
     </div>
   </dialog>
 
-  <script type="module" src="./scripts/nav.js"></script>
-  <script type="module" src="./scripts/admin.js"></script>
+  <script type="module" src="./scripts/nav.js?v=10"></script>
+  <dialog id="roleDialog" class="preview-dialog confirm-dialog" aria-labelledby="roleTitle" aria-describedby="roleAccount">
+    <form class="dialog-card confirm-dialog-card">
+      <div class="confirm-dialog-body">
+        <h3 id="roleTitle" class="confirm-dialog-title">Change role</h3>
+        <p id="roleAccount" class="confirm-dialog-text"></p>
+      </div>
+      <div class="role-options" role="radiogroup" aria-label="Account role">
+        <label><input type="radio" name="accountRole" value="user" required />
+          <span><strong>User</strong>Use detection and submit gestures</span>
+        </label>
+        <label><input type="radio" name="accountRole" value="admin" />
+          <span><strong>Admin</strong>Review gestures and manage roles</span>
+        </label>
+      </div>
+      <p id="roleError" role="alert" hidden></p>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save role</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="./scripts/admin.js?v=5"></script>
 </body>
 
 </html>
