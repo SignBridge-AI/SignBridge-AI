@@ -6,13 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SignBridge AI — Real-Time Sign, Gesture &amp; Emotion Recognition</title>
   <meta name="description"
-    content="Real-time Indian Sign Language (1–9, A–Z), 50 everyday hand gestures, and facial emotion detection directly in your browser." />
+    content="Real-time Indian Sign Language (1–9, A–Z), everyday hand gestures, and facial emotion detection directly in your browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=9" />
+  <link rel="stylesheet" href="./css/styles.css?v=10" />
+  <script type="module" src="./scripts/catalog-counts.js?v=2"></script>
   <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
@@ -89,7 +90,7 @@
         </span>
         <span class="mobile-nav-copy">
           <span class="mobile-nav-title">Sign Reference</span>
-          <span class="mobile-nav-sub">50 gestures &amp; 35 ISL signs</span>
+          <span class="mobile-nav-sub">Public gestures &amp; ISL signs</span>
         </span>
       </a>
       <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
@@ -131,7 +132,7 @@
           Bridge Every <span class="hero-accent">Sign &amp; Expression</span> in Real Time
         </h2>
         <p class="hero-subtitle">
-          Translate 50 everyday hand gestures, 35 Indian Sign Language signs (1–9, A–Z),
+          Translate everyday hand gestures, Indian Sign Language signs (1–9, A–Z),
           and 7 facial emotions directly in your browser using your webcam.
         </p>
         <div class="hero-actions">
@@ -146,11 +147,11 @@
         </div>
         <div class="hero-stats" aria-label="Supported capabilities">
           <div class="stat-item">
-            <span class="stat-num">50</span>
+            <span class="stat-num" data-count="gestures"><span class="stat-loading" aria-label="Loading"></span></span>
             <span class="stat-label">Hand Gestures</span>
           </div>
           <div class="stat-item">
-            <span class="stat-num">35</span>
+            <span class="stat-num" data-count="isl"><span class="stat-loading" aria-label="Loading"></span></span>
             <span class="stat-label">ISL Signs (1–9, A–Z)</span>
           </div>
           <div class="stat-item">
@@ -164,9 +165,9 @@
         <div class="showcase-head">
           <div class="showcase-head-left">
             <span class="live-dot" aria-hidden="true"></span>
-            <span class="showcase-title">Studio Gesture Pack</span>
+            <span class="showcase-title">Gesture Library</span>
           </div>
-          <a href="./signs.html" class="showcase-link">View all 85 →</a>
+          <a href="./signs.html" class="showcase-link">View all <span data-count="total"></span> →</a>
         </div>
         <div class="showcase-grid">
           <div class="showcase-tile">
@@ -234,7 +235,7 @@
                 stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <h4>50 Everyday Gestures</h4>
+          <h4>Everyday Gestures</h4>
           <p>
             Recognize 1-hand and 2-hand gestures including Hello, Namaste, Yes, Bad, Help,
             Heart, Water, Eat, CallMe, and custom photo uploads.
@@ -299,7 +300,7 @@
     <section class="card cta-banner">
       <div>
         <h3>Ready to Try SignBridge AI?</h3>
-        <p>Start live webcam detection or inspect all 85 built-in visual references.</p>
+        <p>Start live webcam detection or browse <span data-count="total"></span> signs and gestures in the public library.</p>
       </div>
       <div class="hero-actions">
         <a href="./detect.html" class="btn btn-primary hero-cta">Open Live Detection</a>

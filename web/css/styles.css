@@ -1731,10 +1731,33 @@ select:focus,
 }
 
 .stat-num {
+  display: flex;
+  align-items: center;
+  min-height: 1.4em;
+  line-height: 1.4;
   font-size: 1.55rem;
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.025em;
+}
+
+.stat-loading {
+  width: 2em;
+  height: 1em;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #e2e8f0 25%, #f8fafc 45%, #e2e8f0 65%);
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stat-loading {
+    animation: skeletonShimmer 1.3s ease-in-out infinite;
+  }
+}
+
+.stat-num small {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .stat-label {
