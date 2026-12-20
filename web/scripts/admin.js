@@ -14,7 +14,6 @@ const adminAccessDesc = document.getElementById("adminAccessDesc");
 const adminAccessActions = document.getElementById("adminAccessActions");
 
 const adminPanel = document.getElementById("adminPanel");
-const adminRefreshBtn = document.getElementById("adminRefreshBtn");
 const adminPanelMsg = document.getElementById("adminPanelMsg");
 
 const statPending = document.getElementById("statPending");
@@ -71,18 +70,13 @@ function showAccessGate(title, desc, showButtons = true) {
   if (adminAccessActions) adminAccessActions.hidden = !showButtons;
 }
 
-function formatAdminDate(iso) {
-  if (!iso) return "";
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  } catch {
-    return "";
-  }
-}
+const adminDateTime = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 function openPreview(g) {
   if (!previewDialog || !g) return;
@@ -230,10 +224,17 @@ function buildAdminGestureRow(g) {
   const meta = document.createElement("div");
   meta.className = "admin-row-meta";
   const uploader = g.ownerName || g.ownerEmail || (g.isOwner ? "You" : "Member");
-  const dateStr = formatAdminDate(g.createdAt);
-  meta.textContent = `${g.handsCount === 2 ? "2-hand" : "1-hand"} • By ${uploader}${dateStr ? ` • ${dateStr}` : ""}`;
+  meta.textContent = `${g.handsCount === 2 ? "2-hand" : "1-hand"} • By ${uploader}`;
 
   info.append(title, meta);
+  const created = new Date(g.createdAt);
+  if (g.createdAt && Number.isFinite(created.getTime())) {
+    const time = document.createElement("time");
+    time.className = "admin-row-time";
+    time.dateTime = created.toISOString();
+    time.textContent = adminDateTime.format(created);
+    info.append(time);
+  }
   main.append(thumb, info);
 
   const actions = document.createElement("div");
@@ -302,7 +303,7 @@ function buildAdminGestureRow(g) {
 
 function buildAdminUserRow(u) {
   const row = document.createElement("div");
-  row.className = "admin-row";
+  row.className = "admin-row admin-user-row";
 
   const main = document.createElement("div");
   main.className = "admin-row-main";
@@ -311,6 +312,16 @@ function buildAdminUserRow(u) {
   avatar.className = "admin-user-avatar";
   avatar.setAttribute("aria-hidden", "true");
   avatar.textContent = String(u.name || u.email || u.userId).trim().charAt(0).toUpperCase();
+  const photo = u.image;
+  if (photo && /^https:\/\//i.test(photo)) {
+    const img = new Image();
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.loading = "eager";
+    img.addEventListener("error", () => img.remove(), { once: true });
+    img.src = photo;
+    avatar.append(img);
+  }
 
   const info = document.createElement("div");
   info.className = "admin-row-info";
@@ -323,48 +334,88 @@ function buildAdminUserRow(u) {
   tag.className = `admin-status-tag ${u.role === "admin" ? "approved" : ""}`.trim();
   tag.textContent = u.role;
   title.append(nameSpan, tag);
+  if (u.isSelf) {
+    const self = document.createElement("span");
+    self.className = "admin-neutral-pill";
+    self.textContent = "You";
+    title.append(self);
+  }
 
   const meta = document.createElement("div");
   meta.className = "admin-row-meta";
-  meta.textContent = `${u.email || u.userId}${u.isSelf ? " (You)" : ""}`;
+  meta.textContent = u.email || u.userId;
 
   info.append(title, meta);
   main.append(avatar, info);
 
-  const actions = document.createElement("div");
-  actions.className = "admin-row-actions";
-
-  const select = document.createElement("select");
-  select.className = "admin-role-select";
-  select.setAttribute("aria-label", `Role for ${u.email || u.name || u.userId}`);
-  select.add(new Option("user", "user"));
-  select.add(new Option("admin", "admin"));
-  select.value = u.role;
-  select.disabled = Boolean(u.isSelf);
-
-  select.addEventListener("change", async () => {
-    const prevRole = u.role;
-    const nextRole = select.value === "admin" ? "admin" : "user";
-    select.disabled = true;
-    try {
-      const resp = await updateAdminUserRole(u.userId, nextRole);
-      u.role = resp.user?.role || nextRole;
-      tag.textContent = u.role;
-      tag.className = `admin-status-tag ${u.role === "admin" ? "approved" : ""}`.trim();
-      renderUserStats();
-      setAdminMsg(`Updated ${u.email || u.name || "user"} role to ${u.role}`, "ok");
-    } catch (err) {
-      select.value = prevRole;
-      setAdminMsg(err.message || "Failed to update role", "error");
-    } finally {
-      select.disabled = Boolean(u.isSelf);
-    }
-  });
-
-  actions.appendChild(select);
-  row.append(main, actions);
+  row.append(main);
+  if (!u.isSelf) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "admin-role-edit";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", "Edit role for " + (u.email || u.name || u.userId));
+    trigger.addEventListener("click", () => openRoleDialog(u));
+    row.append(trigger);
+  }
   return row;
 }
+
+const roleDialog = document.getElementById("roleDialog");
+const roleForm = roleDialog.querySelector("form");
+const roleError = document.getElementById("roleError");
+const roleSave = roleForm.querySelector('[type="submit"]');
+let roleTarget = null;
+let savingRole = false;
+
+function openRoleDialog(user) {
+  if (user.isSelf || savingRole) return;
+  roleTarget = user;
+  document.getElementById("roleAccount").textContent = user.email || user.name || user.userId;
+  roleForm.elements.accountRole.value = user.role;
+  roleSave.disabled = true;
+  roleError.hidden = true;
+  roleDialog.showModal();
+  roleForm.querySelector(":checked").focus();
+}
+
+roleForm.onchange = () => {
+  roleError.hidden = true;
+  roleSave.disabled = roleForm.elements.accountRole.value === roleTarget.role;
+};
+
+roleForm.querySelector('[type="button"]').onclick = () => roleDialog.close();
+roleDialog.addEventListener("cancel", (event) => {
+  if (savingRole) event.preventDefault();
+});
+roleDialog.onclick = (event) => {
+  if (event.target === roleDialog && !savingRole) roleDialog.close();
+};
+
+roleForm.onsubmit = async (event) => {
+  event.preventDefault();
+  const user = roleTarget;
+  const nextRole = roleForm.elements.accountRole.value;
+  if (savingRole || user.isSelf || nextRole === user.role) return;
+  savingRole = true;
+  for (const control of roleForm.elements) control.disabled = true;
+  roleSave.textContent = "Saving…";
+  try {
+    const resp = await updateAdminUserRole(user.userId, nextRole);
+    user.role = resp.user?.role || nextRole;
+    roleDialog.close();
+    renderUserStats();
+    renderUsersList();
+    setAdminMsg("Updated " + (user.email || user.name || "user") + " role to " + user.role, "ok");
+  } catch (err) {
+    roleError.textContent = err.message || "Failed to update role";
+    roleError.hidden = false;
+  } finally {
+    savingRole = false;
+    for (const control of roleForm.elements) control.disabled = false;
+    roleSave.textContent = "Save role";
+  }
+};
 
 function renderUserStats() {
   if (!adminUsersLoaded) return;
@@ -600,18 +651,6 @@ for (const btn of publicFilterButtons) {
 }
 
 userSearchInput?.addEventListener("input", renderUsersList);
-
-adminRefreshBtn?.addEventListener("click", async () => {
-  if (!isAdmin) return;
-  adminRefreshBtn.disabled = true;
-  setAdminMsg("Refreshing...");
-  try {
-    await loadAdminData();
-    setAdminMsg("Updated", "ok");
-  } finally {
-    adminRefreshBtn.disabled = false;
-  }
-});
 
 window.addEventListener("signbridge:authchange", () => {
   loadAdminData();

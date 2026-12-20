@@ -765,10 +765,13 @@ function updateNavAuthButton(user) {
   } else {
     const label = document.createElement("span");
     label.id = "navAuthLabel";
-    label.textContent = "Signin/Login";
+    const suffix = document.createElement("span");
+    suffix.className = "nav-login-suffix";
+    suffix.textContent = " / Login";
+    label.append("Sign In", suffix);
     btn.replaceChildren(label);
     btn.classList.remove("is-signed-in");
-    btn.setAttribute("aria-label", "Signin/Login");
+    btn.removeAttribute("aria-label");
   }
 }
 

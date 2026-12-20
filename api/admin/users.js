@@ -26,12 +26,13 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
       const rows = await sql`
-        SELECT user_id, email, name, role::text AS role, updated_at
-        FROM user_roles
+        SELECT r.user_id, r.email, r.name, r.role::text AS role, r.updated_at, u.image
+        FROM user_roles r
+        LEFT JOIN neon_auth."user" u ON u.id::text = r.user_id
         ORDER BY
-          CASE WHEN role = 'admin' THEN 0 ELSE 1 END,
-          updated_at DESC,
-          email ASC NULLS LAST
+          CASE WHEN r.role = 'admin' THEN 0 ELSE 1 END,
+          r.updated_at DESC,
+          r.email ASC NULLS LAST
         LIMIT 100
       `;
       return sendJson(res, 200, {
@@ -40,6 +41,7 @@ export default async function handler(req, res) {
           userId: r.user_id,
           email: r.email || null,
           name: r.name || null,
+          image: r.image || null,
           role: r.role === "admin" ? "admin" : "user",
           isSelf: r.user_id === user.id,
           updatedAt: r.updated_at,
