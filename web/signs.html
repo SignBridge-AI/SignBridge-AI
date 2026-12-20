@@ -12,7 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=signs11" />
+  <link rel="stylesheet" href="./css/styles.css?v=12" />
   <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
@@ -42,8 +42,12 @@
         <script>(function () { try { var u = JSON.parse(localStorage.getItem("signbridge_auth_hint_v1") || "null"); if (!u || (!u.name && !u.email)) return; var aid = localStorage.getItem("signbridge_admin_hint_v1"); var na = document.getElementById("navAdminLink"); if (na && u.id && aid === String(u.id)) na.hidden = false; var b = document.getElementById("navAuthBtn"); if (!b) return; var s = String(u.name || u.email).split(" ")[0]; var d = s.length > 14 ? s.slice(0, 12) + "…" : s; var k = (u.name || "") + "|" + (u.email || "") + "|" + (u.image || ""); var a = document.createElement("span"); a.className = "nav-user-avatar"; a.setAttribute("aria-hidden", "true"); var init = String(u.name || u.email).trim().charAt(0).toUpperCase(); if (u.image) { var im = document.createElement("img"); im.className = "user-avatar-img"; im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = u.image; im.onerror = function () { a.textContent = init }; a.appendChild(im) } else { a.textContent = init } var l = document.createElement("span"); l.id = "navAuthLabel"; l.textContent = d; var c = document.createElementNS("http://www.w3.org/2000/svg", "svg"); c.setAttribute("class", "nav-profile-caret"); c.setAttribute("viewBox", "0 0 20 20"); c.setAttribute("fill", "none"); c.setAttribute("stroke", "currentColor"); c.setAttribute("stroke-width", "2"); c.setAttribute("aria-hidden", "true"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M6 8l4 4 4-4"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); c.appendChild(p); b.replaceChildren(a, l, c); b.dataset.authKey = k; b.classList.add("is-signed-in") } catch (e) { } })();</script>
         <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
           aria-expanded="false" aria-controls="mobileNavDrawer">
-          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          <svg class="icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="10" y2="7" />
+            <line x1="3" y1="12" x2="14" y2="12" />
+            <line x1="3" y1="17" x2="18" y2="17" />
+            <path d="M18.5 4.5c-.7 0-1.3.3-1.8.8-.5-.5-1.1-.8-1.8-.8-1.3 0-2.2.9-2.2 2.2 0 1.3 1.3 2.5 2.2 3.1l1.8 1.8 1.8-1.8c.9-.6 2.2-1.8 2.2-3.1 0-1.3-.9-2.2-2.2-2.2z" fill="currentColor" stroke="none" />
           </svg>
           <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
