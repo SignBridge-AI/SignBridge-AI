@@ -10,7 +10,6 @@ import {
   resolveGestureImageUrl,
   uploadGestureWebp,
 } from "../../lib/r2.js";
-import { checkUploadRateLimit } from "../../lib/ratelimit.js";
 import {
   decodeImageBuffer,
   gestureUploadSchema,
@@ -145,11 +144,6 @@ export default async function handler(req, res) {
       }
 
       const user = await authenticateRequest(req, { required: true });
-      const rate = await checkUploadRateLimit(user.id);
-      if (!rate.allowed) {
-        return sendJson(res, 429, { error: "Upload rate limit reached. Please try again later." });
-      }
-
       const body = await readJsonBody(req);
       const parsed = gestureUploadSchema.safeParse(body);
       if (!parsed.success) {
