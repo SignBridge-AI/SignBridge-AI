@@ -1,6 +1,6 @@
 import { getSql } from "../lib/db.js";
 import { handleApiError, sendJson } from "../lib/http.js";
-import { isR2Configured } from "../lib/r2.js";
+import { isStorageConfigured } from "../lib/storage.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -14,10 +14,10 @@ export default async function handler(req, res) {
       dbOk = true;
     }
     return sendJson(res, 200, {
-      ok: dbOk && isR2Configured() && Boolean(process.env.NEON_AUTH_URL),
+      ok: dbOk && isStorageConfigured() && Boolean(process.env.NEON_AUTH_URL),
       db: dbOk,
       authConfigured: Boolean(process.env.NEON_AUTH_URL),
-      r2Configured: isR2Configured(),
+      storageConfigured: isStorageConfigured(),
     });
   } catch (err) {
     return handleApiError(res, err);

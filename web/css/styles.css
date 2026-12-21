@@ -3481,6 +3481,85 @@ html.is-admin-cached #adminPanel {
   display: flex;
 }
 
+.catalog-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 20px 0 12px;
+}
+
+#builtinSection:not([hidden]) + .catalog-heading {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.list-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  gap: 6px;
+}
+
+.page-button {
+  background: transparent;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 0;
+  width: 40px;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+.page-arrow svg {
+  display: block;
+}
+
+.page-button:enabled:not([aria-current]):hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.page-button[aria-current] {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 5px rgba(37,99,235,.2);
+}
+
+.page-button:disabled {
+  opacity: .42;
+  cursor: default;
+}
+
+.list-pages[aria-busy] { opacity: .65; }
+
+@media (max-width: 540px) {
+  .page-controls { gap: 3px; }
+}
+
+.signs-chip-grid, .admin-panel-body {
+  scroll-margin-top: 100px;
+}
+
 .admin-dashboard {
   display: flex;
   flex-direction: column;

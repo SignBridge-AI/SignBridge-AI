@@ -32,8 +32,7 @@ export default async function handler(req, res) {
         ORDER BY
           CASE WHEN r.role = 'admin' THEN 0 ELSE 1 END,
           r.updated_at DESC,
-          r.email ASC NULLS LAST
-        LIMIT 100
+          r.email ASC NULLS LAST, r.user_id
       `;
       return sendJson(res, 200, {
         currentUserId: user.id,

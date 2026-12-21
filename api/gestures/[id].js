@@ -1,13 +1,13 @@
 import { authenticateRequest } from "../../lib/auth.js";
 import { ensureSchema, getSql } from "../../lib/db.js";
 import { handleApiError, readJsonBody, sendJson } from "../../lib/http.js";
-import { deleteGestureObject, imageVersion, isR2Configured, readGestureImage } from "../../lib/r2.js";
+import { deleteGestureObject, imageVersion, isStorageConfigured, readGestureImage } from "../../lib/storage.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
   try {
-    if (!process.env.DATABASE_URL || !isR2Configured()) {
+    if (!process.env.DATABASE_URL || !isStorageConfigured()) {
       return sendJson(res, 503, { error: "Cloud storage is not configured" });
     }
 

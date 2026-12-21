@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from "./pagination.js";
 import { getCachedUserHint, getJwtToken } from "./auth.js";
 
 const publicListKey = "signbridge_public_list_v1";
@@ -69,39 +70,57 @@ export function canvasToWebpDataUrl(canvas, quality = 0.8) {
 }
 
 /** Fetches approved public gestures (and user's private gestures when signed in). */
-export async function fetchCloudGestures({ includeAdmin = false, reference = false } = {}) {
+export async function fetchCloudGestures({ includeAdmin = false, reference = false, page = 1, status = "all", scope = "both", q = "", prefix = 0 } = {}) {
   try {
     const headers = await buildAuthHeaders(false);
-    const qs = includeAdmin ? "?admin=1" : "";
-    const res = await fetch(`./api/gestures${qs}`, {
-      headers,
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      return { configured: false, isAdmin: false, gestures: [] };
+    const detect = !includeAdmin && !reference;
+    const qs = new URLSearchParams({ page, scope, status, q, prefix });
+    if (includeAdmin) qs.set("admin", "1");
+    if (detect) qs.set("mode", "detect");
+    async function readPage(number) {
+      qs.set("page", number);
+      const res = await fetch("./api/gestures?" + qs, { headers, cache: "no-store" });
+      if (!res.ok) throw new Error("Unable to load gestures");
+      return res.json();
     }
-    const data = await res.json();
+    const data = await readPage(page);
+    if (detect) {
+      // Detection needs every template, without thumbnails or one oversized response.
+      for (let n = 2; n <= Math.ceil(data.total / data.pageSize); n++) {
+        const batch = await readPage(n);
+        data.gestures.push(...batch.gestures);
+      }
+      return data;
+    }
     if (Array.isArray(data.gestures)) {
       reuseSessionLinks(data.gestures);
       if (reference && data.configured) {
         try {
-          localStorage.setItem(publicListKey, JSON.stringify(publicSnapshot(data.gestures)));
+          const previous = JSON.parse(localStorage.getItem(publicListKey) || "[]");
+          const ids = new Set(data.gestures.map(g => g.id));
+          const recent = [...previous.filter(g => !ids.has(g.id)), ...publicSnapshot(data.gestures)];
+          localStorage.setItem(publicListKey, JSON.stringify(recent.slice(-500)));
         } catch { /* Offline storage is optional. */ }
       }
     }
     return data;
-  } catch {
+  } catch (error) {
+    if (includeAdmin) throw error;
     if (reference && !includeAdmin) {
       try {
         const saved = JSON.parse(localStorage.getItem(publicListKey) || "[]");
-        return { configured: false, isAdmin: false, gestures: publicSnapshot(saved) };
+        const items = scope === "private" ? [] : publicSnapshot(saved).reverse()
+          .filter(g => g.name.toLowerCase().includes(q.toLowerCase()));
+        const start = (page - 1) * PAGE_SIZE - prefix;
+        return { configured: false, isAdmin: false, total: items.length,
+          gestures: items.slice(Math.max(0, start), Math.max(0, start + PAGE_SIZE)) };
       } catch { /* No valid saved public list. */ }
     }
     return { configured: false, isAdmin: false, gestures: [] };
   }
 }
 
-/** Uploads a custom gesture + WebP thumbnail to Neon Postgres + Cloudflare R2. */
+/** Uploads a custom gesture + WebP thumbnail to Neon Postgres + Neon Object Storage. */
 export async function uploadCloudGesture(payload) {
   const authHeaders = await buildAuthHeaders(true);
   const res = await fetch("./api/gestures", {
@@ -120,7 +139,7 @@ export async function uploadCloudGesture(payload) {
   return data;
 }
 
-/** Deletes a user's cloud gesture from Neon Postgres and Cloudflare R2. */
+/** Deletes a user's cloud gesture from Neon Postgres and Neon Object Storage. */
 export async function deleteCloudGesture(id) {
   const authHeaders = await buildAuthHeaders(true);
   const res = await fetch(`./api/gestures/${encodeURIComponent(id)}`, {

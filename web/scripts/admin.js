@@ -1,3 +1,4 @@
+import { pager } from "./pagination.js?v=3";
 import { getCachedUserHint, getSession } from "./auth.js";
 import {
   deleteCloudGesture,
@@ -5,7 +6,7 @@ import {
   fetchCloudGestures,
   moderateCloudGesture,
   updateAdminUserRole,
-} from "./gestures-api.js";
+} from "./gestures-api.js?v=2";
 import { setSkeletonImageSrc } from "./nav.js?v=11";
 
 const adminAccessState = document.getElementById("adminAccessState");
@@ -49,6 +50,11 @@ const removeConfirmBtn = document.getElementById("removeConfirmBtn");
 
 let isAdmin = false;
 let cloudGestures = [];
+let totals = { pending: 0, approved: 0, rejected: 0 };
+let loadSequence = 0;
+const pendingPages = pager(pendingList, "Pending approvals", loadAdminData);
+const reviewedPages = pager(publicList, "Reviewed gestures", loadAdminData);
+const userPages = pager(usersList, "Users", renderUsersList);
 let adminUsers = [];
 let adminUsersLoaded = false;
 let publicFilter = "all";
@@ -439,6 +445,7 @@ function renderUsersList() {
       )
     : adminUsers;
 
+  const users = userPages.slice(filtered);
   usersList.innerHTML = "";
   if (filtered.length === 0) {
     const empty = document.createElement("p");
@@ -447,7 +454,7 @@ function renderUsersList() {
     usersList.appendChild(empty);
     return;
   }
-  for (const u of filtered) {
+  for (const u of users) {
     usersList.appendChild(buildAdminUserRow(u));
   }
 }
@@ -458,7 +465,7 @@ function renderPublicList(publicGestures) {
   const visible =
     publicFilter === "all" ? nonPending : nonPending.filter((g) => g.status === publicFilter);
 
-  if (publicCountBadge) publicCountBadge.textContent = String(nonPending.length);
+  if (publicCountBadge) publicCountBadge.textContent = String(totals.approved + totals.rejected);
 
   publicList.innerHTML = "";
   if (visible.length === 0) {
@@ -490,16 +497,14 @@ function renderAdminDashboard() {
 
   const publicGestures = cloudGestures.filter((g) => g.visibility === "public");
   const pendingGestures = publicGestures.filter((g) => g.status === "pending");
-  const approvedGestures = publicGestures.filter((g) => g.status === "approved");
-  const rejectedGestures = publicGestures.filter((g) => g.status === "rejected");
 
-  if (statPending) statPending.textContent = String(pendingGestures.length);
-  if (statApproved) statApproved.textContent = String(approvedGestures.length);
-  if (statRejected) statRejected.textContent = String(rejectedGestures.length);
+  if (statPending) statPending.textContent = String(totals.pending);
+  if (statApproved) statApproved.textContent = String(totals.approved);
+  if (statRejected) statRejected.textContent = String(totals.rejected);
 
   if (adminPendingBadge) {
-    adminPendingBadge.textContent = `${pendingGestures.length} Pending`;
-    adminPendingBadge.classList.toggle("is-clear", pendingGestures.length === 0);
+    adminPendingBadge.textContent = `${totals.pending} Pending`;
+    adminPendingBadge.classList.toggle("is-clear", totals.pending === 0);
   }
 
   if (pendingList) {
@@ -552,7 +557,7 @@ function saveCachedAdminSnapshot(userId, gestures, users) {
   try {
     sessionStorage.setItem(
       ADMIN_DATA_CACHE_KEY,
-      JSON.stringify({ userId: String(userId), gestures, users })
+      JSON.stringify({ userId: String(userId), gestures, users, totals })
     );
   } catch {
     // ignore storage errors
@@ -570,6 +575,7 @@ function clearAdminCaches() {
 }
 
 async function loadAdminData() {
+  const sequence = ++loadSequence;
   const cachedUser = getCachedUserHint();
   const hasCachedAdmin = Boolean(
     cachedUser?.id && localStorage.getItem("signbridge_admin_hint_v1") === String(cachedUser.id)
@@ -580,7 +586,10 @@ async function loadAdminData() {
     if (adminAccessState) adminAccessState.hidden = true;
     if (adminPanel) adminPanel.hidden = false;
     const snap = loadCachedAdminSnapshot(cachedUser.id);
-    if (snap) {
+    if (sequence === 1 && snap?.totals) {
+      totals = snap.totals;
+      pendingPages.update(totals.pending);
+      reviewedPages.update(totals.approved + totals.rejected);
       cloudGestures = Array.isArray(snap.gestures) ? snap.gestures : [];
       if (Array.isArray(snap.users)) {
         adminUsers = snap.users;
@@ -591,12 +600,14 @@ async function loadAdminData() {
   }
 
   try {
-    const [session, gesturesRes, usersRes] = await Promise.all([
+    const [session, gesturesRes, reviewed, usersRes] = await Promise.all([
       getSession(),
-      fetchCloudGestures({ includeAdmin: true }),
+      fetchCloudGestures({ includeAdmin: true, status: "pending", page: pendingPages.page }),
+      fetchCloudGestures({ includeAdmin: true, status: publicFilter === "all" ? "reviewed" : publicFilter, page: reviewedPages.page }),
       hasCachedAdmin ? fetchAdminUsers().catch(() => null) : Promise.resolve(null),
     ]);
 
+    if (sequence !== loadSequence) return;
     if (!session?.user) {
       isAdmin = false;
       adminUsers = [];
@@ -621,7 +632,13 @@ async function loadAdminData() {
       localStorage.setItem("signbridge_admin_hint_v1", String(session.user.id));
     }
 
-    cloudGestures = Array.isArray(gesturesRes.gestures) ? gesturesRes.gestures : [];
+    totals = gesturesRes.stats;
+    pendingPages.update(totals.pending);
+    reviewedPages.update(publicFilter === "all" ? totals.approved + totals.rejected : totals[publicFilter]);
+    if (gesturesRes.page !== pendingPages.page || reviewed.page !== reviewedPages.page) {
+      return loadAdminData();
+    }
+    cloudGestures = [...gesturesRes.gestures, ...reviewed.gestures];
     if (usersRes && Array.isArray(usersRes.users)) {
       adminUsers = usersRes.users;
       adminUsersLoaded = true;
@@ -630,7 +647,11 @@ async function loadAdminData() {
     if (!adminUsersLoaded) {
       await loadAdminUsers();
     }
-    saveCachedAdminSnapshot(session.user.id, cloudGestures, adminUsers);
+    if (pendingPages.page === 1 && reviewedPages.page === 1 && publicFilter === "all") {
+      saveCachedAdminSnapshot(session.user.id, cloudGestures, adminUsers);
+    } else {
+      sessionStorage.removeItem(ADMIN_DATA_CACHE_KEY);
+    }
   } catch (err) {
     if (isAdmin) {
       setAdminMsg(err.message || "Failed to load admin data", "error");
@@ -646,11 +667,15 @@ for (const btn of publicFilterButtons) {
     for (const other of publicFilterButtons) {
       other.classList.toggle("active", other === btn);
     }
-    renderPublicList(cloudGestures.filter((g) => g.visibility === "public"));
+    reviewedPages.page = 1;
+    loadAdminData();
   });
 }
 
-userSearchInput?.addEventListener("input", renderUsersList);
+userSearchInput?.addEventListener("input", () => {
+  userPages.page = 1;
+  renderUsersList();
+});
 
 window.addEventListener("signbridge:authchange", () => {
   loadAdminData();
