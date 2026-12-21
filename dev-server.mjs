@@ -66,7 +66,12 @@ const [
 ]);
 
 function resolveStaticPath(pathname) {
-  const clean = pathname === "/" ? "/index.html" : pathname;
+  const aliases = {
+    "/": "/index.html",
+    "/sign": "/signin.html",
+    "/login": "/signin.html",
+  };
+  const clean = aliases[pathname] || pathname;
   const candidate = path.normalize(path.join(WEB_DIR, clean));
   if (!candidate.startsWith(WEB_DIR)) return null;
 

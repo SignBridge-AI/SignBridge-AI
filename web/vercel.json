@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/sign", "destination": "/signin" },
+    { "source": "/login", "destination": "/signin" }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",
@@ -21,7 +25,7 @@
       ]
     },
     {
-      "source": "/:page(detect|signs|about|privacy|terms|admin|index.html|detect.html|signs.html|about.html|privacy.html|terms.html|admin.html)",
+      "source": "/:page(detect|signs|about|privacy|terms|signin|sign|login|admin|index.html|detect.html|signs.html|about.html|privacy.html|terms.html|signin.html|admin.html)",
       "headers": [
         {
           "key": "Cache-Control",

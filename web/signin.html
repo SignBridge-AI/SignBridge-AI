@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — SignBridge AI</title>
+  <meta name="description"
+    content="Sign in to SignBridge AI to save, sync, and manage your custom hand gestures securely with Google Sign-In." />
+  <link rel="canonical" href="https://signbridgeai.varshaa.tech/signin" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=24" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
+      </nav>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Sign In<span class="nav-login-suffix"> / Login</span></span>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="10" y2="7" />
+            <line x1="3" y1="12" x2="14" y2="12" />
+            <line x1="3" y1="17" x2="18" y2="17" />
+            <path d="M18.5 4.5c-.7 0-1.3.3-1.8.8-.5-.5-1.1-.8-1.8-.8-1.3 0-2.2.9-2.2 2.2 0 1.3 1.3 2.5 2.2 3.1l1.8 1.8 1.8-1.8c.9-.6 2.2-1.8 2.2-3.1 0-1.3-.9-2.2-2.2-2.2z" fill="currentColor" stroke="none" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">Public gestures &amp; ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+  <main class="auth-page-shell">
+    <section class="auth-page-card auth-card-google" aria-labelledby="signinTitle">
+      <div class="dialog-head auth-head auth-head-centered">
+        <h2 id="signinTitle" class="auth-page-heading">Sign in to</h2>
+        <div class="auth-logo-wrap">
+          <img src="./logo.png" alt="SignBridge AI" class="auth-dialog-logo" />
+        </div>
+        <p id="signinSubtitle" class="auth-subtitle">Save and sync your custom gestures</p>
+      </div>
+
+      <div id="signinSignedOutPanel" class="auth-google-panel">
+        <div class="auth-provider-row auth-primary-row">
+          <button id="signinGoogleBtn" type="button" class="btn btn-secondary auth-google-btn auth-google-btn-lg">
+            <span class="auth-btn-content">
+              <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+              </svg>
+              <span>Google</span>
+            </span>
+            <span class="auth-btn-spinner" aria-hidden="true"></span>
+          </button>
+
+          <button id="signinMicrosoftBtn" type="button" class="btn btn-secondary auth-google-btn auth-google-btn-lg">
+            <span class="auth-btn-content">
+              <svg class="provider-icon" viewBox="0 0 21 21" aria-hidden="true">
+                <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+                <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+                <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+                <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+              </svg>
+              <span>Microsoft</span>
+            </span>
+            <span class="auth-btn-spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div id="signinMsg" class="auth-status-msg" role="status" hidden></div>
+
+        <div class="auth-divider" aria-hidden="true"><span>Coming soon</span></div>
+
+        <button type="button" class="btn btn-secondary auth-provider-btn is-soon" disabled aria-disabled="true">
+          <svg class="provider-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </button>
+
+        <p class="auth-legal-note">
+          By signing in, you agree to our
+          <a href="./terms" class="auth-legal-link">Terms of Service</a>
+          and
+          <a href="./privacy" class="auth-legal-link">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <div id="signinSignedInPanel" class="auth-account-panel" hidden>
+        <div class="auth-profile-hero">
+          <div id="signinAvatar" class="auth-avatar auth-avatar-lg" aria-hidden="true">U</div>
+          <div class="auth-user-meta">
+            <strong id="signinUserName">Signed in</strong>
+            <span id="signinUserEmail">—</span>
+          </div>
+        </div>
+        <div class="auth-account-actions">
+          <a href="./signs.html" class="btn btn-primary btn-sm auth-action-btn">Manage Gestures</a>
+          <button id="signinSignOutBtn" type="button" class="btn btn-danger btn-sm auth-action-btn">Sign Out</button>
+        </div>
+      </div>
+    </section>
+
+    <a href="./index.html" class="auth-back-link">← Back to SignBridge AI</a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> SignBridge AI · <a href="./privacy"
+            class="footer-author">Privacy Policy</a> · <a href="./terms" class="footer-author">Terms of Service</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/nav.js?v=16"></script>
+  <script type="module" src="./scripts/signin.js?v=3"></script>
+</body>
+
+</html>

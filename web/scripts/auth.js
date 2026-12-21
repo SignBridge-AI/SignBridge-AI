@@ -231,18 +231,50 @@ export async function signUpWithEmail(name, email, password) {
   };
 }
 
-export async function signInWithGoogle() {
+export async function signInWithSocial(provider, callbackURL = window.location.href) {
   const data = await authFetch("/sign-in/social", {
     method: "POST",
     body: JSON.stringify({
-      provider: "google",
-      callbackURL: window.location.href,
+      provider,
+      callbackURL,
     }),
   });
   if (data?.url) {
     window.location.href = data.url;
   }
   return data;
+}
+
+const AUTH_ERROR_MESSAGES = {
+  account_not_linked:
+    "An account with this email already exists. Please sign in using the provider you originally used (for example, Google).",
+  unable_to_link_account:
+    "Could not link this account automatically. Please sign in with your original provider.",
+  access_denied: "Sign-in was cancelled. Please try again.",
+};
+
+/** Reads and removes any OAuth ?error=... query parameter from the current URL. */
+export function consumeAuthErrorFromUrl() {
+  const url = new URL(window.location.href);
+  const code = url.searchParams.get("error");
+  if (!code) return null;
+  url.searchParams.delete("error");
+  url.searchParams.delete("error_description");
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  return {
+    code,
+    message:
+      AUTH_ERROR_MESSAGES[code] ||
+      "Sign-in could not be completed. Please try again.",
+  };
+}
+
+export function signInWithGoogle(callbackURL = window.location.href) {
+  return signInWithSocial("google", callbackURL);
+}
+
+export function signInWithMicrosoft(callbackURL = window.location.href) {
+  return signInWithSocial("microsoft", callbackURL);
 }
 
 export async function signOutUser() {
