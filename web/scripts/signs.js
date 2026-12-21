@@ -1,5 +1,5 @@
-import { PAGE_SIZE, pager } from "./pagination.js?v=2";
-import { getAuthConfig, getCachedUserHint, getSession } from "./auth.js";
+import { PAGE_SIZE, pager } from "./pagination.js?v=3";
+import { getAuthConfig, getSession } from "./auth.js";
 import {
   canvasToWebpDataUrl,
   deleteCloudGesture,
@@ -64,9 +64,17 @@ const removeConfirmBtn = document.getElementById("removeConfirmBtn");
 
 let builtinGestures = [];
 let islClasses = [];
-let requestNumber = 0;
+
 const builtinGrid = document.getElementById("builtinGrid");
-const pages = pager(gesturesGrid, "Uploaded gestures", () => renderGestures(pages.page));
+function uploadSection(scope, grid, label) {
+  const section = { scope, grid, request: 0 };
+  section.pages = pager(grid, label, () => renderUploads(section, section.pages.page));
+  return section;
+}
+const uploads = [
+  uploadSection("private", document.getElementById("privateGrid"), "My private gestures"),
+  uploadSection("public", gesturesGrid, "Public gestures"),
+];
 let localCustomGestures = loadCustomGestures();
 let gestureScope = loadGestureScope();
 const scopeInputs = Array.from(document.querySelectorAll('input[name="gestureScope"]'));
@@ -102,7 +110,7 @@ let isRemoving = false;
 const cardEntries = [];
 
 function getVisibleEntries() {
-  return ["builtin", "gesture", "isl"].flatMap(group =>
+  return ["builtin", "private", "public", "isl"].flatMap(group =>
     cardEntries.filter(e => e.group === group && !e.card.hidden)
   );
 }
@@ -250,7 +258,6 @@ function setFormMsg(text, kind = "") {
 
 window.addEventListener("signbridge:authchange", async (e) => {
   currentUser = e.detail?.user || null;
-  clearGroup("gesture", gesturesGrid);
   previewDialog?.close();
   updateAccountUI();
   await renderGestures();
@@ -506,37 +513,49 @@ function getCloudPillAndBadge(g) {
   return { pill: { text: "Private", kind: "" }, badge: "Private Cloud" };
 }
 
-async function renderGestures(page = 1) {
-  const request = ++requestNumber;
+async function renderGestures() {
   const effectiveScope = currentUser ? gestureScope : "public";
-  const includePublic = effectiveScope === "public" || effectiveScope === "both";
-  const includePrivate = effectiveScope === "private" || effectiveScope === "both";
-  const builtins = includePublic ? builtinGestures.filter(g => matchesSearch(g.name)) : [];
+  const builtins = effectiveScope === "private" ? [] : builtinGestures.filter(g => matchesSearch(g.name));
+  clearGroup("builtin", builtinGrid);
+  builtinGrid.parentElement.hidden = !builtins.length;
+  for (const g of builtins) {
+    const entry = makeCard({
+      displayName: g.name,
+      imgSrc: g.image,
+      badge: g.handsCount === 2 ? "2-Hand Gesture" : "1-Hand Gesture",
+      desc: g.description || "",
+    });
+    entry.group = "builtin";
+    builtinGrid.appendChild(entry.card);
+    cardEntries.push(entry);
+  }
+
+  await Promise.all(uploads.map(section => {
+    const { grid, scope } = section;
+    section.request++;
+    clearGroup(scope, grid);
+    grid.parentElement.hidden = effectiveScope !== "both" && effectiveScope !== scope;
+    section.pages.update(0);
+    if (grid.parentElement.hidden) return;
+    renderSkeletonGrid(grid, 4);
+    return renderUploads(section, 1);
+  }));
+}
+
+async function renderUploads(section, page) {
+  const { scope, grid, pages } = section;
+  const request = ++section.request;
+  const includePrivate = scope === "private";
   const local = includePrivate ? localCustomGestures.filter(g => matchesSearch(g.name)) : [];
   const prefix = local.length;
-  if (page === 1) {
-    clearGroup("builtin", builtinGrid);
-    builtinGrid.parentElement.hidden = !builtins.length;
-    for (const g of builtins) {
-      const entry = makeCard({
-        displayName: g.name,
-        imgSrc: g.image,
-        badge: g.handsCount === 2 ? "2-Hand Gesture" : "1-Hand Gesture",
-        desc: g.description || "",
-      });
-      entry.group = "builtin";
-      builtinGrid.appendChild(entry.card);
-      cardEntries.push(entry);
-    }
-  }
   const data = await fetchCloudGestures({
-    reference: true, page, scope: effectiveScope, prefix, q: signFilterInput.value.trim(),
+    reference: true, page, scope, prefix, q: signFilterInput.value.trim(),
   });
-  if (request !== requestNumber) return;
+  if (request !== section.request) return;
   pages.page = page;
   pages.update(prefix + (data.total || 0));
-  if (pages.page !== page) return renderGestures(pages.page);
-  clearGroup("gesture", gesturesGrid);
+  if (pages.page !== page) return renderUploads(section, pages.page);
+  clearGroup(scope, grid);
   const start = pages.start;
   const end = start + PAGE_SIZE;
   const cloudGestures = data.gestures || [];
@@ -547,8 +566,7 @@ async function renderGestures(page = 1) {
       continue;
     }
     const isPublicItem = g.visibility === "public";
-    if (isPublicItem && !includePublic) continue;
-    if (!isPublicItem && !includePrivate) continue;
+    if (g.visibility !== scope || (!isPublicItem && !g.isOwner)) continue;
 
     const { pill, badge } = getCloudPillAndBadge(g);
     const canDelete = Boolean(g.isOwner);
@@ -570,7 +588,7 @@ async function renderGestures(page = 1) {
         onRemove: async () => {
           try {
             await deleteCloudGesture(g.id);
-            await renderGestures(pages.page);
+            await renderUploads(section, pages.page);
             setFormMsg(`Removed "${g.name}"`, "ok");
             return true;
           } catch (err) {
@@ -580,8 +598,8 @@ async function renderGestures(page = 1) {
         },
       }
     );
-    entry.group = "gesture";
-    gesturesGrid.appendChild(entry.card);
+    entry.group = scope;
+    grid.appendChild(entry.card);
     cardEntries.push(entry);
     renderedCount += 1;
   }
@@ -603,14 +621,14 @@ async function renderGestures(page = 1) {
             localCustomGestures.splice(idx, 1);
             saveCustomGestures(localCustomGestures);
             updateAccountUI();
-            renderGestures(pages.page);
+            renderUploads(section, pages.page);
             setFormMsg(`Removed "${g.name}" from device`, "ok");
             return true;
           },
         }
       );
-      entry.group = "gesture";
-      gesturesGrid.appendChild(entry.card);
+      entry.group = scope;
+      grid.appendChild(entry.card);
       cardEntries.push(entry);
       renderedCount += 1;
     });
@@ -620,8 +638,8 @@ async function renderGestures(page = 1) {
     const empty = document.createElement("p");
     empty.className = "admin-empty gestures-empty-msg";
     empty.textContent = signFilterInput.value.trim() ? "No uploads match your search."
-      : effectiveScope === "private" ? "No private gestures yet." : "No uploaded gestures yet.";
-    gesturesGrid.appendChild(empty);
+      : scope === "private" ? "No private gestures yet." : "No uploaded gestures yet.";
+    grid.appendChild(empty);
   }
 }
 
@@ -882,12 +900,7 @@ function renderSkeletonGrid(grid, count = 12) {
 }
 
 async function init() {
-  const cachedHint = getCachedUserHint();
-  if (cachedHint) {
-    currentUser = cachedHint;
-    cloudEnabled = true;
-    updateAccountUI();
-  }
+
   renderSkeletonGrid(gesturesGrid, 12);
   renderSkeletonGrid(signsGrid, 12);
   try {
@@ -918,7 +931,7 @@ async function init() {
 let searchTimer;
 signFilterInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
-  requestNumber++;
+  for (const section of uploads) section.request++;
   renderISL();
   searchTimer = setTimeout(renderGestures, 200);
 });

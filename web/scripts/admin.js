@@ -1,4 +1,4 @@
-import { pager } from "./pagination.js?v=2";
+import { pager } from "./pagination.js?v=3";
 import { getCachedUserHint, getSession } from "./auth.js";
 import {
   deleteCloudGesture,
