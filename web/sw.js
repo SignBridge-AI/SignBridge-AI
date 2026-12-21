@@ -42,7 +42,7 @@ function sharedImage(request) {
 
 // Keep initial pre-cache lightweight; large models (5.46 MB) & sign images cache on first use.
 const CORE_PRECACHE = [
-  "./css/styles.css?v=12",
+  "./css/styles.css?v=17",
   "./scripts/nav.js?v=11",
   "./assets/unavailable.svg",
   "./logo.png",
