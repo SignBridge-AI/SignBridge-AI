@@ -13,7 +13,7 @@ import {
   saveCustomGestures,
   saveGestureScope,
 } from "./hand-features.js";
-import { bindImageSkeleton, setSkeletonImageSrc } from "./nav.js";
+import { bindImageSkeleton, setSkeletonImageSrc } from "./nav.js?v=11";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -420,9 +420,9 @@ function makeCard(
 
   const img = document.createElement("img");
   img.className = "sign-chip-img";
-  img.src = imgSrc;
   img.alt = `Sign ${displayName}`;
   img.loading = "lazy";
+  img.src = imgSrc;
   media.appendChild(img);
   bindImageSkeleton(img, media);
 
@@ -591,7 +591,7 @@ function renderGestures() {
 
 async function refreshCloudGestures() {
   // The moderation queue belongs only in the Admin Panel.
-  const data = await fetchCloudGestures();
+  const data = await fetchCloudGestures({ reference: true });
   cloudGestures = Array.isArray(data.gestures)
     ? data.gestures.filter(g => g.isOwner || (g.visibility === "public" && g.status === "approved"))
     : [];
