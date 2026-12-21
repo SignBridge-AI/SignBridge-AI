@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — SignBridge AI</title>
+  <meta name="description"
+    content="Terms of Service for SignBridge AI (https://signbridgeai.varshaa.tech): acceptable use, accounts, custom gesture submissions, AI accuracy disclaimers, intellectual property, and liability terms." />
+  <link rel="canonical" href="https://signbridgeai.varshaa.tech/terms" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=20" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
+      </nav>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Sign In<span class="nav-login-suffix"> / Login</span></span>
+        </button>
+        <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");if(!u||(!u.name&&!u.email))return;var aid=localStorage.getItem("signbridge_admin_hint_v1");var na=document.getElementById("navAdminLink");if(na&&u.id&&aid===String(u.id))na.hidden=false;var b=document.getElementById("navAuthBtn");if(!b)return;var s=String(u.name||u.email).split(" ")[0];var d=s.length>14?s.slice(0,12)+"…":s;var k=(u.name||"")+"|"+(u.email||"")+"|"+(u.image||"");var a=document.createElement("span");a.className="nav-user-avatar";a.setAttribute("aria-hidden","true");var init=String(u.name||u.email).trim().charAt(0).toUpperCase();if(u.image){var im=document.createElement("img");im.className="user-avatar-img";im.alt="";im.referrerPolicy="no-referrer";im.src=u.image;im.onerror=function(){a.textContent=init};a.appendChild(im)}else{a.textContent=init}var l=document.createElement("span");l.id="navAuthLabel";l.textContent=d;var c=document.createElementNS("http://www.w3.org/2000/svg","svg");c.setAttribute("class","nav-profile-caret");c.setAttribute("viewBox","0 0 20 20");c.setAttribute("fill","none");c.setAttribute("stroke","currentColor");c.setAttribute("stroke-width","2");c.setAttribute("aria-hidden","true");var p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M6 8l4 4 4-4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");c.appendChild(p);b.replaceChildren(a,l,c);b.dataset.authKey=k;b.classList.add("is-signed-in")}catch(e){}})();</script>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="10" y2="7" />
+            <line x1="3" y1="12" x2="14" y2="12" />
+            <line x1="3" y1="17" x2="18" y2="17" />
+            <path d="M18.5 4.5c-.7 0-1.3.3-1.8.8-.5-.5-1.1-.8-1.8-.8-1.3 0-2.2.9-2.2 2.2 0 1.3 1.3 2.5 2.2 3.1l1.8 1.8 1.8-1.8c.9-.6 2.2-1.8 2.2-3.1 0-1.3-.9-2.2-2.2-2.2z" fill="currentColor" stroke="none" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">Public gestures &amp; ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+  <main class="legal-shell">
+    <section class="legal-hero">
+      <div class="legal-hero-top">
+        <span class="hero-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          Legal Documentation
+        </span>
+        <nav class="legal-doc-switch" aria-label="Legal documents">
+          <a href="./privacy" class="legal-switch-link">Privacy Policy</a>
+          <a href="./terms" class="legal-switch-link active" aria-current="page">Terms of Service</a>
+        </nav>
+      </div>
+
+      <h1 class="legal-title">Terms of Service</h1>
+      <p class="legal-subtitle">
+        These Terms of Service govern your access to and use of <strong>SignBridge AI</strong>
+        at <strong>https://signbridgeai.varshaa.tech</strong>. By visiting, accessing, or using
+        the Service, you agree to be bound by these Terms and our
+        <a href="./privacy">Privacy Policy</a>.
+      </p>
+
+      <div class="legal-meta-bar">
+        <span class="legal-meta-item"><strong>Effective Date:</strong> December 21, 2026</span>
+        <span class="legal-meta-item"><strong>Last Updated:</strong> December 21, 2026</span>
+        <span class="legal-meta-item"><strong>Operator:</strong> Varsha A (SignBridge AI)</span>
+        <span class="legal-meta-item"><strong>Domain:</strong> <a href="https://signbridgeai.varshaa.tech">signbridgeai.varshaa.tech</a></span>
+      </div>
+    </section>
+
+    <section class="legal-highlights" aria-label="Key terms summary">
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot green" aria-hidden="true"></span>
+          Assistive Educational Tool
+        </span>
+        <p>
+          SignBridge AI provides real-time AI predictions for convenience and learning — not
+          certified medical, legal, or emergency sign language interpretation.
+        </p>
+      </div>
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot" aria-hidden="true"></span>
+          You Own Your Uploads
+        </span>
+        <p>
+          You retain ownership of custom hand gesture images you upload. Public submissions are
+          moderated before appearing in the shared Sign Reference gallery.
+        </p>
+      </div>
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot indigo" aria-hidden="true"></span>
+          Respectful &amp; Safe Use
+        </span>
+        <p>
+          Do not upload harmful or unlawful content, abuse APIs, or attempt unauthorized access to
+          other users' private gestures or admin tools.
+        </p>
+      </div>
+    </section>
+
+    <div class="legal-layout">
+      <aside class="legal-toc" aria-label="Table of contents">
+        <p class="legal-toc-title">On this page</p>
+        <ul class="legal-toc-list">
+          <li><a href="#acceptance"><span class="legal-toc-num">01</span>Acceptance of Terms</a></li>
+          <li><a href="#service"><span class="legal-toc-num">02</span>Description of Service</a></li>
+          <li><a href="#accounts"><span class="legal-toc-num">03</span>Eligibility &amp; Accounts</a></li>
+          <li><a href="#acceptable-use"><span class="legal-toc-num">04</span>Acceptable Use</a></li>
+          <li><a href="#user-content"><span class="legal-toc-num">05</span>Custom Gestures &amp; Content</a></li>
+          <li><a href="#moderation"><span class="legal-toc-num">06</span>Moderation &amp; Enforcement</a></li>
+          <li><a href="#ip"><span class="legal-toc-num">07</span>Intellectual Property</a></li>
+          <li><a href="#ai-disclaimer"><span class="legal-toc-num">08</span>AI Accuracy Disclaimer</a></li>
+          <li><a href="#third-party"><span class="legal-toc-num">09</span>Third-Party Services</a></li>
+          <li><a href="#availability"><span class="legal-toc-num">10</span>Availability &amp; Termination</a></li>
+          <li><a href="#warranties"><span class="legal-toc-num">11</span>Disclaimer of Warranties</a></li>
+          <li><a href="#liability"><span class="legal-toc-num">12</span>Limitation of Liability</a></li>
+          <li><a href="#governing-law"><span class="legal-toc-num">13</span>Governing Law</a></li>
+          <li><a href="#contact"><span class="legal-toc-num">14</span>Updates &amp; Contact</a></li>
+        </ul>
+        <div class="legal-toc-footer">
+          <a href="./privacy">
+            <span>Read Privacy Policy</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+
+      <article class="legal-article">
+        <section id="acceptance" class="legal-section">
+          <h2><span class="legal-sec-num">01</span>Acceptance of Terms</h2>
+          <p>
+            By accessing or using SignBridge AI at
+            <strong>https://signbridgeai.varshaa.tech</strong> (the <strong>"Service"</strong>),
+            operated by <strong>Varsha A</strong> (<strong>"we"</strong>, <strong>"us"</strong>,
+            or <strong>"our"</strong>), you confirm that you have read, understood, and agree to be
+            bound by these Terms of Service (<strong>"Terms"</strong>) and our
+            <a href="./privacy">Privacy Policy</a>, which is incorporated herein by reference.
+          </p>
+          <p>
+            If you do not agree with any part of these Terms, you must discontinue use of the
+            Service immediately.
+          </p>
+        </section>
+
+        <section id="service" class="legal-section">
+          <h2><span class="legal-sec-num">02</span>Description of the Service</h2>
+          <p>
+            SignBridge AI is a web app for learning and accessibility that offers:
+          </p>
+          <ul>
+            <li>Real-time detection of everyday hand gestures, Indian Sign Language (ISL) signs (1–9 and A–Z), and facial expressions processed directly on your device using your camera.</li>
+            <li>An on-screen text builder with Copy, Space, Backspace, Clear, and voice readout ("Speak").</li>
+            <li>A browsable Sign Reference library with built-in signs and approved community gestures.</li>
+            <li>Optional user accounts that let signed-in users upload, save, manage, and delete custom hand gestures (private or shared publicly after review).</li>
+          </ul>
+          <p>
+            We may add, update, pause, or remove features at any time without prior notice.
+          </p>
+        </section>
+
+        <section id="accounts" class="legal-section">
+          <h2><span class="legal-sec-num">03</span>Eligibility &amp; User Accounts</h2>
+          <ul>
+            <li><strong>Age Requirement:</strong> You must be at least 13 years old (or the minimum age required in your country) to create an account or use the Service.</li>
+            <li><strong>Account Creation:</strong> You can browse and use Live Detection without an account. To upload custom gestures, sign in with your email and password or with Google Sign-In.</li>
+            <li><strong>Accurate Information:</strong> Please provide accurate details when registering and keep your login credentials private.</li>
+            <li><strong>Account Responsibility:</strong> You are responsible for activity under your account. Contact us right away at <a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a> if you think someone else accessed your account.</li>
+            <li><strong>Honest Use:</strong> Do not impersonate others, create fake accounts to bypass reviews, or try to access restricted features without permission.</li>
+          </ul>
+        </section>
+
+        <section id="acceptable-use" class="legal-section">
+          <h2><span class="legal-sec-num">04</span>Acceptable Use &amp; Prohibited Conduct</h2>
+          <p>You agree to use SignBridge AI lawfully and respectfully. You must <strong>not</strong>:</p>
+          <ul>
+            <li>Upload or share images that are unlawful, sexually explicit, violent, hateful, harassing, defamatory, show weapons or self-harm, or violate anyone's privacy or copyright.</li>
+            <li>Try to bypass sign-in checks, privacy rules, moderation reviews, or other safety features.</li>
+            <li>Collect or copy private gestures, user information, or website content without permission.</li>
+            <li>Use bots or automated flooding to slow down or disrupt the website.</li>
+            <li>Upload harmful files or attempt to interfere with other users' browsers or the Service.</li>
+            <li>Claim that SignBridge AI is an official, certified, or government-endorsed sign language interpreter service without our permission.</li>
+          </ul>
+        </section>
+
+        <section id="user-content" class="legal-section">
+          <h2><span class="legal-sec-num">05</span>Custom Gestures &amp; User Content</h2>
+          <p>
+            When you upload a custom hand gesture photo and name (your <strong>"User Content"</strong>):
+          </p>
+          <ul>
+            <li><strong>Ownership:</strong> You keep full ownership of the photos and content you upload.</li>
+            <li><strong>Your Permission:</strong> You confirm that you have the right to upload the image, that anyone visible in it agrees to be included, and that it does not break any law or third-party rights.</li>
+            <li><strong>Private Gestures:</strong> If you mark a gesture as private, we store and display it only for you inside the app.</li>
+            <li><strong>Public Submissions:</strong> If you choose to share a gesture publicly, you give SignBridge AI permission to store, review, host, and display it in the public Sign Reference library and Live Detection feature for other users.</li>
+            <li><strong>Deletion:</strong> You can delete your custom gestures anytime from Sign Reference. Removing a gesture deletes it from the app (some browsers may briefly hold a temporary copy until refreshed).</li>
+          </ul>
+        </section>
+
+        <section id="moderation" class="legal-section">
+          <h2><span class="legal-sec-num">06</span>Content Moderation &amp; Enforcement</h2>
+          <p>
+            To keep SignBridge AI safe, public gesture submissions may be checked automatically
+            (for example, using Sightengine when enabled) and/or reviewed by an administrator before
+            they appear publicly.
+          </p>
+          <p>
+            We may hold, reject, or remove any submission that breaks these Terms, appears unsafe
+            or inappropriate, or poses a risk to users. Serious or repeated violations may lead to
+            account suspension or removal.
+          </p>
+        </section>
+
+        <section id="ip" class="legal-section">
+          <h2><span class="legal-sec-num">07</span>Intellectual Property</h2>
+          <p>
+            Except for your uploaded content and third-party components, all design, branding,
+            logos, text, built-in sign reference images, and app materials on SignBridge AI belong
+            to <strong>Varsha A</strong> and are protected by applicable intellectual property laws.
+          </p>
+          <p>
+            You may use SignBridge AI for personal, educational, and everyday accessibility use
+            through a standard web browser while following these Terms. Third-party tools and fonts
+            used by the website remain the property of their respective owners.
+          </p>
+        </section>
+
+        <section id="ai-disclaimer" class="legal-section">
+          <h2><span class="legal-sec-num">08</span>Assistive Tool &amp; AI Accuracy Disclaimer</h2>
+          <div class="legal-callout amber">
+            <strong>Important Notice:</strong> SignBridge AI uses machine learning models running
+            in your browser to estimate hand signs, fingerspelling, and facial emotions. Lighting,
+            camera quality, hand angle, skin occlusion, background noise, and regional sign
+            variations can cause <strong>inaccurate, incomplete, or delayed predictions</strong>.
+          </div>
+          <p>
+            SignBridge AI is provided strictly as an <strong>assistive, educational, and
+            demonstration tool</strong>. It is <strong>not</strong> a certified sign language
+            interpretation service, medical device, legal translation tool, or emergency
+            communication system. Do not rely solely on SignBridge AI for critical, safety-related,
+            medical, legal, financial, or emergency communications. Always engage a qualified,
+            certified sign language interpreter where accuracy is essential.
+          </p>
+        </section>
+
+        <section id="third-party" class="legal-section">
+          <h2><span class="legal-sec-num">09</span>Third-Party Services &amp; External Links</h2>
+          <p>
+            SignBridge AI works with or links to trusted third-party services including Google
+            Sign-In, Neon (account sign-in and storage), Vercel (hosting), optional Sightengine
+            safety checks, GitHub, LinkedIn, and <code>varshaa.tech</code>. We do not control those
+            websites or services, and your use of them is covered by their own terms and privacy
+            policies.
+          </p>
+        </section>
+
+        <section id="availability" class="legal-section">
+          <h2><span class="legal-sec-num">10</span>Service Availability, Modifications &amp; Termination</h2>
+          <p>
+            We work to keep SignBridge AI reliable and available, though occasional maintenance,
+            browser differences, or outages may temporarily interrupt access.
+          </p>
+          <p>
+            You may stop using SignBridge AI at any time and request account deletion as explained
+            in our <a href="./privacy#retention">Privacy Policy</a>. We may suspend or end access
+            if you violate these Terms or if needed to protect the Service, our users, or follow
+            the law.
+          </p>
+        </section>
+
+        <section id="warranties" class="legal-section">
+          <h2><span class="legal-sec-num">11</span>Disclaimer of Warranties</h2>
+          <p>
+            TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SERVICE, INCLUDING ALL MODELS,
+            PREDICTIONS, REFERENCE MATERIALS, AND CONTENT, IS PROVIDED ON AN
+            <strong>"AS IS"</strong> AND <strong>"AS AVAILABLE"</strong> BASIS WITHOUT WARRANTIES
+            OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY — INCLUDING IMPLIED WARRANTIES OF
+            MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, TITLE, AND
+            NON-INFRINGEMENT.
+          </p>
+        </section>
+
+        <section id="liability" class="legal-section">
+          <h2><span class="legal-sec-num">12</span>Limitation of Liability &amp; Indemnification</h2>
+          <p>
+            TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL VARSHA A OR
+            SIGNBRIDGE AI BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL,
+            EXEMPLARY, OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS, REVENUE, GOODWILL, OR
+            COMMUNICATION ERRORS ARISING OUT OF OR RELATED TO YOUR USE OF OR INABILITY TO USE THE
+            SERVICE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+          </p>
+          <p>
+            Because the core Service is offered free of charge, our total cumulative liability for
+            any claim arising from or relating to these Terms or the Service shall not exceed the
+            amount you paid us to use the Service in the twelve (12) months preceding the claim
+            (or zero, if used free of charge), except where liability cannot be excluded under
+            applicable law.
+          </p>
+          <p>
+            You agree to indemnify and hold harmless Varsha A and SignBridge AI from any claims,
+            damages, losses, liabilities, and expenses (including reasonable legal fees) arising
+            from your User Content, your violation of these Terms, or your violation of any
+            third-party right or applicable law.
+          </p>
+        </section>
+
+        <section id="governing-law" class="legal-section">
+          <h2><span class="legal-sec-num">13</span>Governing Law &amp; Severability</h2>
+          <p>
+            These Terms are governed by and construed in accordance with the laws of
+            <strong>India</strong>, without regard to conflict-of-law principles, and without
+            limiting any mandatory consumer-protection rights you may have under the laws of your
+            country of residence. Any disputes arising out of these Terms or the Service shall be
+            subject to the competent courts in India.
+          </p>
+          <p>
+            If any provision of these Terms is held to be invalid or unenforceable, the remaining
+            provisions will remain in full force and effect. Our failure to enforce any right or
+            provision does not constitute a waiver of that right or provision.
+          </p>
+        </section>
+
+        <section id="contact" class="legal-section">
+          <h2><span class="legal-sec-num">14</span>Changes to Terms &amp; Contact Information</h2>
+          <p>
+            We may revise these Terms from time to time. Updated Terms will be posted at
+            <strong>https://signbridgeai.varshaa.tech/terms</strong> with a revised "Last Updated"
+            date. Continuing to use the Service after changes take effect constitutes your
+            acceptance of the updated Terms.
+          </p>
+          <p>For questions about these Terms of Service or to report misuse, please contact:</p>
+          <div class="legal-contact-grid">
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Operator</span>
+              <span class="legal-contact-value">Varsha A — SignBridge AI</span>
+            </div>
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Email</span>
+              <span class="legal-contact-value"><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></span>
+            </div>
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Website</span>
+              <span class="legal-contact-value"><a href="https://signbridgeai.varshaa.tech">signbridgeai.varshaa.tech</a></span>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="./index.html" class="footer-logo" aria-label="SignBridge AI Home">
+            <img src="./logo.png" alt="SignBridge AI" class="footer-logo-img" />
+          </a>
+          <p class="footer-tagline">
+            Real-time sign language, gesture &amp; emotion recognition in your browser.
+          </p>
+          <div class="footer-socials" aria-label="Developer social links">
+            <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="Portfolio varshaa.tech">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+              </svg>
+            </a>
+            <a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank" rel="noopener noreferrer"
+              class="footer-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+              </svg>
+            </a>
+            <a href="mailto:varshhhh6@gmail.com" class="footer-social-btn" aria-label="Email varshhhh6@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./detect.html">Live Detection</a></li>
+            <li><a href="./signs.html">Sign Reference</a></li>
+            <li><a href="./about.html">About</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="./privacy">Privacy Policy</a></li>
+            <li><a href="./terms">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developer</h4>
+          <ul>
+            <li><a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer">varshaa.tech</a></li>
+            <li><a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank"
+                rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> SignBridge AI · Built by <a href="https://www.varshaa.tech"
+            target="_blank" rel="noopener noreferrer" class="footer-author">Varsha A</a> · <a href="./privacy"
+            class="footer-author">Privacy Policy</a> · <a href="./terms" class="footer-author">Terms of Service</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/nav.js?v=11"></script>
+</body>
+
+</html>

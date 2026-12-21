@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/:page(detect|signs|about|admin|index.html|detect.html|signs.html|about.html|admin.html)",
+      "source": "/:page(detect|signs|about|privacy|terms|admin|index.html|detect.html|signs.html|about.html|privacy.html|terms.html|admin.html)",
       "headers": [
         {
           "key": "Cache-Control",

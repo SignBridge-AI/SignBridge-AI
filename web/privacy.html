@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — SignBridge AI</title>
+  <meta name="description"
+    content="Privacy Policy for SignBridge AI (https://signbridgeai.varshaa.tech): details on Google Sign-In, Limited Use compliance, on-device webcam processing, custom gesture uploads, subprocessors, and your privacy rights." />
+  <link rel="canonical" href="https://signbridgeai.varshaa.tech/privacy" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=20" />
+  <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");var a=localStorage.getItem("signbridge_admin_hint_v1");if(u&&u.id&&a===String(u.id))document.documentElement.classList.add("is-admin-cached");}catch(e){}})();</script>
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="manifest" href="./site.webmanifest" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./index.html" class="brand" aria-label="SignBridge AI Home">
+        <img src="./logo.png" alt="SignBridge AI" class="brand-logo" />
+        <h1 class="sr-only">SignBridge AI</h1>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./detect.html" class="nav-link">Live Detection</a>
+        <a href="./signs.html" class="nav-link">Sign Reference</a>
+        <a id="navAdminLink" href="./admin.html" class="nav-link" hidden>Admin</a>
+        <a href="./about.html" class="nav-link">About</a>
+      </nav>
+      <div class="topbar-right">
+        <button id="navAuthBtn" type="button" class="btn btn-primary btn-sm nav-cta-btn nav-auth-btn">
+          <span id="navAuthLabel">Sign In<span class="nav-login-suffix"> / Login</span></span>
+        </button>
+        <script>(function(){try{var u=JSON.parse(localStorage.getItem("signbridge_auth_hint_v1")||"null");if(!u||(!u.name&&!u.email))return;var aid=localStorage.getItem("signbridge_admin_hint_v1");var na=document.getElementById("navAdminLink");if(na&&u.id&&aid===String(u.id))na.hidden=false;var b=document.getElementById("navAuthBtn");if(!b)return;var s=String(u.name||u.email).split(" ")[0];var d=s.length>14?s.slice(0,12)+"…":s;var k=(u.name||"")+"|"+(u.email||"")+"|"+(u.image||"");var a=document.createElement("span");a.className="nav-user-avatar";a.setAttribute("aria-hidden","true");var init=String(u.name||u.email).trim().charAt(0).toUpperCase();if(u.image){var im=document.createElement("img");im.className="user-avatar-img";im.alt="";im.referrerPolicy="no-referrer";im.src=u.image;im.onerror=function(){a.textContent=init};a.appendChild(im)}else{a.textContent=init}var l=document.createElement("span");l.id="navAuthLabel";l.textContent=d;var c=document.createElementNS("http://www.w3.org/2000/svg","svg");c.setAttribute("class","nav-profile-caret");c.setAttribute("viewBox","0 0 20 20");c.setAttribute("fill","none");c.setAttribute("stroke","currentColor");c.setAttribute("stroke-width","2");c.setAttribute("aria-hidden","true");var p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d","M6 8l4 4 4-4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");c.appendChild(p);b.replaceChildren(a,l,c);b.dataset.authKey=k;b.classList.add("is-signed-in")}catch(e){}})();</script>
+        <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Open navigation menu"
+          aria-expanded="false" aria-controls="mobileNavDrawer">
+          <svg class="icon-menu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="10" y2="7" />
+            <line x1="3" y1="12" x2="14" y2="12" />
+            <line x1="3" y1="17" x2="18" y2="17" />
+            <path d="M18.5 4.5c-.7 0-1.3.3-1.8.8-.5-.5-1.1-.8-1.8-.8-1.3 0-2.2.9-2.2 2.2 0 1.3 1.3 2.5 2.2 3.1l1.8 1.8 1.8-1.8c.9-.6 2.2-1.8 2.2-3.1 0-1.3-.9-2.2-2.2-2.2z" fill="currentColor" stroke="none" />
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobileNavDrawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+      <a href="./index.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Home</span>
+          <span class="mobile-nav-sub">Overview &amp; quick start</span>
+        </span>
+      </a>
+      <a href="./detect.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path
+              d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Live Detection</span>
+          <span class="mobile-nav-sub">Camera gestures, ISL &amp; emotion</span>
+        </span>
+      </a>
+      <a href="./signs.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Sign Reference</span>
+          <span class="mobile-nav-sub">Public gestures &amp; ISL signs</span>
+        </span>
+      </a>
+      <a id="mobileAdminLink" href="./admin.html" class="mobile-nav-link" hidden>
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9-3.8-.8-7-4-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">Admin</span>
+          <span class="mobile-nav-sub">Public approvals &amp; user roles</span>
+        </span>
+      </a>
+      <a href="./about.html" class="mobile-nav-link">
+        <span class="mobile-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M5 20a7 7 0 0114 0" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="mobile-nav-copy">
+          <span class="mobile-nav-title">About</span>
+          <span class="mobile-nav-sub">Project stack &amp; developer</span>
+        </span>
+      </a>
+    </nav>
+  </header>
+  <div id="mobileNavBackdrop" class="mobile-nav-backdrop" hidden></div>
+
+  <main class="legal-shell">
+    <section class="legal-hero">
+      <div class="legal-hero-top">
+        <span class="hero-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          Legal Documentation
+        </span>
+        <nav class="legal-doc-switch" aria-label="Legal documents">
+          <a href="./privacy" class="legal-switch-link active" aria-current="page">Privacy Policy</a>
+          <a href="./terms" class="legal-switch-link">Terms of Service</a>
+        </nav>
+      </div>
+
+      <h1 class="legal-title">Privacy Policy</h1>
+      <p class="legal-subtitle">
+        This Privacy Policy explains how <strong>SignBridge AI</strong> collects, uses, stores,
+        shares, and protects your information when you access or use the web application at
+        <strong>https://signbridgeai.varshaa.tech</strong>. Please read this policy carefully
+        alongside our <a href="./terms">Terms of Service</a>.
+      </p>
+
+      <div class="legal-meta-bar">
+        <span class="legal-meta-item"><strong>Effective Date:</strong> December 21, 2026</span>
+        <span class="legal-meta-item"><strong>Last Updated:</strong> December 21, 2026</span>
+        <span class="legal-meta-item"><strong>Operator:</strong> Varsha A (SignBridge AI)</span>
+        <span class="legal-meta-item"><strong>Domain:</strong> <a href="https://signbridgeai.varshaa.tech">signbridgeai.varshaa.tech</a></span>
+      </div>
+    </section>
+
+    <section class="legal-highlights" aria-label="Privacy highlights">
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot green" aria-hidden="true"></span>
+          100% On-Device Camera
+        </span>
+        <p>
+          Live webcam video, hand landmarks, and emotion recognition run inside your browser.
+          Video streams are never recorded or uploaded to our servers.
+        </p>
+      </div>
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot" aria-hidden="true"></span>
+          Minimal Google Sign-In
+        </span>
+        <p>
+          Optional Google Sign-In only asks for basic account details (your name, email address,
+          and profile photo) to sign you in.
+        </p>
+      </div>
+      <div class="legal-highlight-card">
+        <span class="legal-highlight-label">
+          <span class="legal-highlight-dot indigo" aria-hidden="true"></span>
+          No Ads, No Data Sales
+        </span>
+        <p>
+          We do not sell, rent, or trade personal information, and we never use your data for
+          targeted advertising or data brokerage.
+        </p>
+      </div>
+    </section>
+
+    <div class="legal-layout">
+      <aside class="legal-toc" aria-label="Table of contents">
+        <p class="legal-toc-title">On this page</p>
+        <ul class="legal-toc-list">
+          <li><a href="#scope"><span class="legal-toc-num">01</span>Scope &amp; Operator</a></li>
+          <li><a href="#information-collected"><span class="legal-toc-num">02</span>Information We Collect</a></li>
+          <li><a href="#camera-privacy"><span class="legal-toc-num">03</span>Camera &amp; On-Device Privacy</a></li>
+          <li><a href="#how-we-use"><span class="legal-toc-num">04</span>How We Use Information</a></li>
+          <li><a href="#google-api"><span class="legal-toc-num">05</span>Google Sign-In &amp; Limited Use</a></li>
+          <li><a href="#subprocessors"><span class="legal-toc-num">06</span>Service Providers &amp; Sharing</a></li>
+          <li><a href="#cookies"><span class="legal-toc-num">07</span>Cookies &amp; Browser Storage</a></li>
+          <li><a href="#retention"><span class="legal-toc-num">08</span>Retention &amp; Deletion</a></li>
+          <li><a href="#security"><span class="legal-toc-num">09</span>Security Safeguards</a></li>
+          <li><a href="#international"><span class="legal-toc-num">10</span>International Transfers</a></li>
+          <li><a href="#rights"><span class="legal-toc-num">11</span>Your Privacy Rights</a></li>
+          <li><a href="#children"><span class="legal-toc-num">12</span>Children's Privacy</a></li>
+          <li><a href="#changes"><span class="legal-toc-num">13</span>Policy Updates</a></li>
+          <li><a href="#contact"><span class="legal-toc-num">14</span>Contact Information</a></li>
+        </ul>
+        <div class="legal-toc-footer">
+          <a href="./terms">
+            <span>Read Terms of Service</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+
+      <article class="legal-article">
+        <section id="scope" class="legal-section">
+          <h2><span class="legal-sec-num">01</span>Scope &amp; Operator</h2>
+          <p>
+            This Privacy Policy applies to the SignBridge AI website and web application hosted at
+            <strong>https://signbridgeai.varshaa.tech</strong> (collectively, the
+            <strong>"Service"</strong>), operated by <strong>Varsha A</strong>
+            (<strong>"we"</strong>, <strong>"us"</strong>, or <strong>"our"</strong>).
+          </p>
+          <p>
+            You can use SignBridge AI's core Live Detection features and browse the public Sign
+            Reference library without registering an account. Creating an account (via email and
+            password or optional Google Sign-In) is only needed to save personal custom hand
+            gestures, submit gestures for the public library, or access authorized administrative
+            review tools.
+          </p>
+        </section>
+
+        <section id="information-collected" class="legal-section">
+          <h2><span class="legal-sec-num">02</span>Information We Collect</h2>
+          <p>
+            We collect only the information needed to run your account and provide SignBridge AI:
+          </p>
+
+          <div class="legal-table-wrap">
+            <table class="legal-table legal-table-4">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>What We Collect</th>
+                  <th>When Collected</th>
+                  <th>Why We Use It</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Google Account Details</strong></td>
+                  <td data-label="What We Collect">Name, email address, profile picture, and account ID</td>
+                  <td data-label="When Collected">Only when you choose "Sign in with Google"</td>
+                  <td data-label="Why We Use It">To sign you in and display your profile in the app</td>
+                </tr>
+                <tr>
+                  <td><strong>Email Account Details</strong></td>
+                  <td data-label="What We Collect">Name, email address, and encrypted password</td>
+                  <td data-label="When Collected">Only when you create an account with email</td>
+                  <td data-label="Why We Use It">To create your account and verify your sign-in</td>
+                </tr>
+                <tr>
+                  <td><strong>Account Permissions</strong></td>
+                  <td data-label="What We Collect">Account type (standard user or administrator)</td>
+                  <td data-label="When Collected">When your account is created or updated</td>
+                  <td data-label="Why We Use It">To make sure only authorized users can review public gestures</td>
+                </tr>
+                <tr>
+                  <td><strong>Custom Gesture Uploads</strong></td>
+                  <td data-label="What We Collect">Gesture name, number of hands, uploaded hand photo, hand position data needed to recognize the sign, and your privacy choice (private or public)</td>
+                  <td data-label="When Collected">Only when you upload a custom gesture while signed in</td>
+                  <td data-label="Why We Use It">To save, display, and recognize your custom gestures</td>
+                </tr>
+                <tr>
+                  <td><strong>Basic Visit Information</strong></td>
+                  <td data-label="What We Collect">IP address, browser type, page visited, and time of visit</td>
+                  <td data-label="When Collected">Automatically when you visit the website</td>
+                  <td data-label="Why We Use It">To keep the site secure, prevent abuse, and fix issues</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            We do not collect government IDs, payment card details, precise location, contacts, or
+            advertising identifiers.
+          </p>
+        </section>
+
+        <section id="camera-privacy" class="legal-section">
+          <h2><span class="legal-sec-num">03</span>Camera &amp; On-Device Processing</h2>
+          <div class="legal-callout green">
+            <strong>Your Camera Stays on Your Device:</strong> When you turn on your camera in
+            Live Detection, all sign, gesture, and emotion detection happens directly inside your
+            browser. Live video is <strong>never</strong> recorded, saved, or uploaded to our
+            servers or shared with anyone.
+          </div>
+          <p>
+            The only photo ever uploaded to our servers is a still image you deliberately choose
+            to submit when creating a custom gesture while signed in. Private gestures are only
+            visible to you. Public gestures appear to others only after review and approval.
+          </p>
+          <p>
+            Voice readout ("Speak") runs directly through your browser on your device, and any text
+            you spell during Live Detection stays on your device until you clear it or close the
+            page.
+          </p>
+        </section>
+
+        <section id="how-we-use" class="legal-section">
+          <h2><span class="legal-sec-num">04</span>How We Use Information</h2>
+          <p>We use the information we collect only to:</p>
+          <ul>
+            <li><strong>Sign You In:</strong> Create your account, confirm your identity, and keep you signed in securely.</li>
+            <li><strong>Save Custom Gestures:</strong> Store, display, recognize, and let you delete custom gestures you upload.</li>
+            <li><strong>Keep the Public Gallery Safe:</strong> Review gestures you choose to share publicly before showing them to other users.</li>
+            <li><strong>Protect the Service:</strong> Manage permissions, prevent misuse, and resolve technical problems.</li>
+            <li><strong>Respond to You:</strong> Reply to support questions, feedback, or deletion requests and meet legal obligations.</li>
+          </ul>
+          <p>
+            We do <strong>not</strong> sell your personal information, show third-party ads, track
+            you for marketing, or use your Google account data to train general AI models.
+          </p>
+        </section>
+
+        <section id="google-api" class="legal-section">
+          <h2><span class="legal-sec-num">05</span>Google Sign-In &amp; Limited Use</h2>
+          <div class="legal-callout">
+            <strong>Google API Limited Use:</strong> SignBridge AI's use and transfer to any other
+            app of information received from Google APIs will adhere to the
+            <a href="https://developers.google.com/terms/api-services-user-data-policy"
+              target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+            including the Limited Use requirements.
+          </div>
+          <p>When you sign in with Google, we only ask for basic, non-sensitive account details:</p>
+          <div class="legal-table-wrap">
+            <table class="legal-table legal-table-3">
+              <thead>
+                <tr>
+                  <th>Permission</th>
+                  <th>Information Shared</th>
+                  <th>How It Is Used</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Account ID</strong></td>
+                  <td data-label="Information Shared">A unique ID for your Google sign-in</td>
+                  <td data-label="How It Is Used">To create and securely connect your SignBridge AI account.</td>
+                </tr>
+                <tr>
+                  <td><strong>Email Address</strong></td>
+                  <td data-label="Information Shared">Your primary email address</td>
+                  <td data-label="How It Is Used">To identify your account and contact you if you reach out for support.</td>
+                </tr>
+                <tr>
+                  <td><strong>Basic Profile</strong></td>
+                  <td data-label="Information Shared">Your name and profile photo</td>
+                  <td data-label="How It Is Used">To show your name and avatar while you are signed in.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>We never access your Gmail, Google Drive, Calendar, Contacts, YouTube, or other private Google data.</li>
+            <li>We do not share your Google data with third parties except trusted hosting and account providers needed to run SignBridge AI (listed in Section 6), or when required by law.</li>
+            <li>We do not allow staff to read your Google data except with your permission, for security reasons, or to follow the law.</li>
+            <li>We never use Google data for advertising or sell it to anyone.</li>
+          </ul>
+        </section>
+
+        <section id="subprocessors" class="legal-section">
+          <h2><span class="legal-sec-num">06</span>Service Providers &amp; Data Sharing</h2>
+          <p>
+            We share only the minimum information needed with trusted service providers that help
+            us run SignBridge AI:
+          </p>
+          <div class="legal-table-wrap">
+            <table class="legal-table legal-table-3">
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Role</th>
+                  <th>Information Handled</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Google</strong></td>
+                  <td data-label="Role">Optional "Sign in with Google"</td>
+                  <td data-label="Information Handled">Your name, email address, profile photo, and account ID when you sign in with Google</td>
+                </tr>
+                <tr>
+                  <td><strong>Neon</strong></td>
+                  <td data-label="Role">Account sign-in, database &amp; private image storage</td>
+                  <td data-label="Information Handled">Account details, active sign-in sessions, saved custom gestures, and uploaded gesture photos</td>
+                </tr>
+                <tr>
+                  <td><strong>Vercel</strong></td>
+                  <td data-label="Role">Website hosting</td>
+                  <td data-label="Information Handled">Encrypted website traffic and standard visit logs needed to deliver and protect the site</td>
+                </tr>
+                <tr>
+                  <td><strong>Sightengine</strong> <em>(when enabled)</em></td>
+                  <td data-label="Role">Image safety review</td>
+                  <td data-label="Information Handled">Only photos you choose to submit publicly, checked to block unsafe or offensive content. Private gestures and live camera video are never sent.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            We may also share information if required by law, court order, or government request,
+            or when necessary to protect the safety, rights, or property of SignBridge AI and its
+            users.
+          </p>
+        </section>
+
+        <section id="cookies" class="legal-section">
+          <h2><span class="legal-sec-num">07</span>Cookies &amp; Browser Storage</h2>
+          <p>
+            SignBridge AI uses only essential cookies and browser storage so the app works smoothly
+            and keeps you signed in. We do <strong>not</strong> use advertising or cross-site
+            tracking cookies.
+          </p>
+          <div class="legal-table-wrap">
+            <table class="legal-table legal-table-3">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Purpose</th>
+                  <th>How It Is Removed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sign-In Cookies</strong></td>
+                  <td data-label="Purpose">Keeps you signed in as you move between pages.</td>
+                  <td data-label="How It Is Removed">Cleared when you sign out or clear cookies in your browser.</td>
+                </tr>
+                <tr>
+                  <td><strong>Browser Preferences &amp; Cache</strong></td>
+                  <td data-label="Purpose">Saves your basic profile display (name, email, photo) and app files so pages load faster and work smoothly offline.</td>
+                  <td data-label="How It Is Removed">Profile details clear when you sign out; cached files clear in your browser settings.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="retention" class="legal-section">
+          <h2><span class="legal-sec-num">08</span>Data Retention &amp; Deletion</h2>
+          <ul>
+            <li><strong>Custom Gestures:</strong> Kept until you delete them or close your account. You can delete any gesture you uploaded anytime from Sign Reference, which removes both its details and photo.</li>
+            <li><strong>Account Details:</strong> Kept for as long as your account stays active.</li>
+            <li><strong>Delete Your Account:</strong> Email <a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a> from your registered email address with the subject <em>"Account Deletion Request"</em>. We will verify your request and delete your account and associated data within <strong>30 days</strong>.</li>
+            <li><strong>Disconnect Google Sign-In:</strong> You can remove SignBridge AI's access to your Google account anytime in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Third-Party Access Settings</a>.</li>
+            <li><strong>Visit Logs:</strong> Automatically deleted by our hosting provider after a short standard retention period unless needed for security or legal reasons.</li>
+          </ul>
+        </section>
+
+        <section id="security" class="legal-section">
+          <h2><span class="legal-sec-num">09</span>Security Safeguards</h2>
+          <p>
+            We take reasonable steps to keep your information safe, including:
+          </p>
+          <ul>
+            <li>Encrypted HTTPS connections across the website so data is protected while in transit.</li>
+            <li>Secure sign-in checks and protected private storage for uploaded gesture images.</li>
+            <li>Strict permission controls so only you can manage private gestures and only authorized administrators can review public submissions.</li>
+            <li>Keeping live camera processing entirely on your device so live video is never stored online.</li>
+          </ul>
+          <p>
+            No online service can promise 100% security. If you believe you found a security issue,
+            please let us know at <a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a>.
+          </p>
+        </section>
+
+        <section id="international" class="legal-section">
+          <h2><span class="legal-sec-num">10</span>International Data Transfers</h2>
+          <p>
+            SignBridge AI is operated from India and relies on trusted global cloud providers that
+            may store or process data in the United States or other countries. By creating an
+            account or uploading content, you understand that your information may be processed in
+            countries outside your own that may have different privacy laws, protected by our
+            providers' security practices.
+          </p>
+        </section>
+
+        <section id="rights" class="legal-section">
+          <h2><span class="legal-sec-num">11</span>Your Privacy Rights</h2>
+          <p>
+            Depending on where you live — including under the EU/UK General Data Protection
+            Regulation (<strong>GDPR</strong>), California Consumer Privacy Act
+            (<strong>CCPA/CPRA</strong>), and India's Digital Personal Data Protection Act, 2023
+            (<strong>DPDP Act</strong>) — you may have the following rights regarding your personal
+            data:
+          </p>
+          <ul>
+            <li><strong>Access &amp; Portability:</strong> Request confirmation of what personal data we hold about you and receive a copy in a commonly used format.</li>
+            <li><strong>Correction:</strong> Request correction of inaccurate or incomplete profile information.</li>
+            <li><strong>Deletion:</strong> Request permanent deletion of your account and associated personal data.</li>
+            <li><strong>Withdraw Consent / Revoke OAuth:</strong> Stop using the Service, sign out, revoke Google Sign-In permissions, or request erasure of your account.</li>
+            <li><strong>Non-Discrimination:</strong> We will never discriminate against you for exercising your privacy rights.</li>
+          </ul>
+          <p>
+            To exercise any right, email <a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a>.
+            We will verify your identity to protect your account and respond within 30 days (or
+            sooner where required by applicable law).
+          </p>
+        </section>
+
+        <section id="children" class="legal-section">
+          <h2><span class="legal-sec-num">12</span>Children's Privacy</h2>
+          <p>
+            SignBridge AI is not intended for children under the age of 13 (or the minimum age of
+            digital consent in your jurisdiction), and we do not knowingly collect personal
+            information from children. If you are a parent or guardian and believe your child has
+            created an account or submitted personal information, please contact us at
+            <a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a> so we can promptly delete
+            the information.
+          </p>
+        </section>
+
+        <section id="changes" class="legal-section">
+          <h2><span class="legal-sec-num">13</span>Changes to This Privacy Policy</h2>
+          <p>
+            We may update this Privacy Policy periodically to reflect new features, infrastructure
+            changes, or legal requirements. When we make changes, we will revise the
+            <strong>"Last Updated"</strong> date at the top of this page. For material changes
+            affecting how we handle Google user data or personal information, we will provide
+            prominent notice on the website. Your continued use of SignBridge AI after updates take
+            effect constitutes acceptance of the revised policy.
+          </p>
+        </section>
+
+        <section id="contact" class="legal-section">
+          <h2><span class="legal-sec-num">14</span>Contact Information</h2>
+          <p>
+            If you have questions about this Privacy Policy, our data practices, or would like to
+            submit a privacy or data-deletion request, please reach out directly:
+          </p>
+          <div class="legal-contact-grid">
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Operator</span>
+              <span class="legal-contact-value">Varsha A — SignBridge AI</span>
+            </div>
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Email</span>
+              <span class="legal-contact-value"><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></span>
+            </div>
+            <div class="legal-contact-item">
+              <span class="legal-contact-label">Website</span>
+              <span class="legal-contact-value"><a href="https://signbridgeai.varshaa.tech">signbridgeai.varshaa.tech</a></span>
+            </div>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="./index.html" class="footer-logo" aria-label="SignBridge AI Home">
+            <img src="./logo.png" alt="SignBridge AI" class="footer-logo-img" />
+          </a>
+          <p class="footer-tagline">
+            Real-time sign language, gesture &amp; emotion recognition in your browser.
+          </p>
+          <div class="footer-socials" aria-label="Developer social links">
+            <a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="Portfolio varshaa.tech">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18" />
+              </svg>
+            </a>
+            <a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer" class="footer-social-btn"
+              aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank" rel="noopener noreferrer"
+              class="footer-social-btn" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+              </svg>
+            </a>
+            <a href="mailto:varshhhh6@gmail.com" class="footer-social-btn" aria-label="Email varshhhh6@gmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="./index.html">Home</a></li>
+            <li><a href="./detect.html">Live Detection</a></li>
+            <li><a href="./signs.html">Sign Reference</a></li>
+            <li><a href="./about.html">About</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="./privacy">Privacy Policy</a></li>
+            <li><a href="./terms">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Developer</h4>
+          <ul>
+            <li><a href="https://www.varshaa.tech" target="_blank" rel="noopener noreferrer">varshaa.tech</a></li>
+            <li><a href="https://github.com/varshh-hub" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/varsha-a-4038ab290/" target="_blank"
+                rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:varshhhh6@gmail.com">varshhhh6@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> SignBridge AI · Built by <a href="https://www.varshaa.tech"
+            target="_blank" rel="noopener noreferrer" class="footer-author">Varsha A</a> · <a href="./privacy"
+            class="footer-author">Privacy Policy</a> · <a href="./terms" class="footer-author">Terms of Service</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/nav.js?v=11"></script>
+</body>
+
+</html>
