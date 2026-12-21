@@ -2220,17 +2220,50 @@ select:focus,
   }
 
   .footer-container {
-    padding: 18px 14px 14px;
-    gap: 14px;
+    padding: 20px 14px 16px;
+    gap: 16px;
+    text-align: center;
   }
 
   .footer-main {
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    justify-items: center;
+    text-align: center;
   }
 
   .footer-brand {
     grid-column: 1 / -1;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-tagline {
+    text-align: center;
+  }
+
+  .footer-socials {
+    justify-content: center;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-col ul {
+    align-items: center;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    justify-content: center;
   }
 }
 
