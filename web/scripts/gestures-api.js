@@ -1,4 +1,55 @@
-import { getJwtToken } from "./auth.js";
+import { getCachedUserHint, getJwtToken } from "./auth.js";
+
+const publicListKey = "signbridge_public_list_v1";
+const sessionLinksKey = "signbridge_session_links_v1";
+
+// Reuse a signed link only after the API has authorized the same object again.
+function reuseSessionLinks(gestures) {
+  const user = getCachedUserHint()?.id;
+  if (!user) return;
+  try {
+    const now = Date.now();
+    const saved = JSON.parse(sessionStorage.getItem(sessionLinksKey) || "null");
+    const links = saved?.user === user ? saved.links : {};
+    for (const [id, link] of Object.entries(links)) {
+      if (link.until <= now) delete links[id];
+    }
+    for (const g of gestures) {
+      if (!g.image || (g.visibility === "public" && g.status === "approved")) continue;
+      const url = new URL(g.image, location.origin);
+      if (!url.searchParams.has("X-Amz-Signature")) continue;
+      const previous = links[g.id];
+      if (previous && previous.path === url.origin + url.pathname) {
+        g.image = previous.url;
+      } else {
+        links[g.id] = { path: url.origin + url.pathname, url: g.image, until: now + 50 * 60000 };
+      }
+    }
+    sessionStorage.setItem(sessionLinksKey, JSON.stringify({ user, links }));
+  } catch {
+    // Fresh links still work without session storage.
+  }
+}
+
+function publicSnapshot(gestures) {
+  return gestures.filter(g => g.visibility === "public" && g.status === "approved" &&
+    g.image?.startsWith(`/api/gestures/${g.id}?image=`))
+    .map(({ id, image, name, ownerName, createdAt, handsCount, visibility, status }) =>
+      ({ id, image, name, ownerName, createdAt, handsCount, visibility, status }));
+}
+
+function forgetImage(id) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(publicListKey) || "[]");
+    localStorage.setItem(publicListKey, JSON.stringify(saved.filter(g => g.id !== id)));
+    const session = JSON.parse(sessionStorage.getItem(sessionLinksKey) || "null");
+    if (session?.links) {
+      delete session.links[id];
+      sessionStorage.setItem(sessionLinksKey, JSON.stringify(session));
+    }
+  } catch { /* Storage may be disabled. */ }
+  navigator.serviceWorker?.controller?.postMessage({ type: "forget-image", id });
+}
 
 async function buildAuthHeaders(requireAuth = false) {
   const token = await getJwtToken();
@@ -18,7 +69,7 @@ export function canvasToWebpDataUrl(canvas, quality = 0.8) {
 }
 
 /** Fetches approved public gestures (and user's private gestures when signed in). */
-export async function fetchCloudGestures({ includeAdmin = false } = {}) {
+export async function fetchCloudGestures({ includeAdmin = false, reference = false } = {}) {
   try {
     const headers = await buildAuthHeaders(false);
     const qs = includeAdmin ? "?admin=1" : "";
@@ -29,8 +80,23 @@ export async function fetchCloudGestures({ includeAdmin = false } = {}) {
     if (!res.ok) {
       return { configured: false, isAdmin: false, gestures: [] };
     }
-    return await res.json();
+    const data = await res.json();
+    if (Array.isArray(data.gestures)) {
+      reuseSessionLinks(data.gestures);
+      if (reference && data.configured) {
+        try {
+          localStorage.setItem(publicListKey, JSON.stringify(publicSnapshot(data.gestures)));
+        } catch { /* Offline storage is optional. */ }
+      }
+    }
+    return data;
   } catch {
+    if (reference && !includeAdmin) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(publicListKey) || "[]");
+        return { configured: false, isAdmin: false, gestures: publicSnapshot(saved) };
+      } catch { /* No valid saved public list. */ }
+    }
     return { configured: false, isAdmin: false, gestures: [] };
   }
 }
@@ -50,6 +116,7 @@ export async function uploadCloudGesture(payload) {
   if (!res.ok) {
     throw new Error(data?.error || `Upload failed (${res.status})`);
   }
+  if (data.gesture?.id) forgetImage(data.gesture.id);
   return data;
 }
 
@@ -64,6 +131,7 @@ export async function deleteCloudGesture(id) {
   if (!res.ok) {
     throw new Error(data?.error || `Delete failed (${res.status})`);
   }
+  forgetImage(id);
   return data;
 }
 
@@ -82,6 +150,7 @@ export async function moderateCloudGesture(id, status) {
   if (!res.ok) {
     throw new Error(data?.error || `Moderation failed (${res.status})`);
   }
+  forgetImage(id);
   return data;
 }
 

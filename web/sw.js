@@ -1,11 +1,50 @@
-const SHELL_CACHE = "signbridge-shell-v16";
+const SHELL_CACHE = "signbridge-shell-v17";
 const ASSET_CACHE = "signbridge-assets-v1";
-const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE]);
+const IMAGE_CACHE = "signbridge-public-images-v1";
+const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE]);
+const pendingImages = new Map();
+let storageRetryAt = 0;
+
+self.addEventListener("message", event => {
+  if (event.data?.type !== "forget-image" || !/^[a-f0-9-]{36}$/.test(event.data.id)) return;
+  const path = "/api/gestures/" + event.data.id;
+  event.waitUntil(caches.open(IMAGE_CACHE).then(cache => cache.delete(path, { ignoreSearch: true })));
+});
+
+async function publicImage(request) {
+  const cache = await caches.open(IMAGE_CACHE).catch(() => null);
+  const cached = await cache?.match(request).catch(() => null);
+  if (cached) return cached;
+  if (Date.now() < storageRetryAt) return new Response(null, { status: 503 });
+
+  const response = await fetch(request);
+  if (response.status === 503) storageRetryAt = Date.now() + 60000;
+  if (cache && response.ok && response.headers.get("content-type") === "image/webp") {
+    try {
+      await cache.put(request, response.clone());
+      const keys = await cache.keys();
+      const path = new URL(request.url).pathname;
+      const stale = keys.filter(key => key.url !== request.url && new URL(key.url).pathname === path);
+      await Promise.all([...stale, ...keys.slice(0, -500)].map(key => cache.delete(key)));
+    } catch {
+      // A full or unavailable browser cache must not block image display.
+    }
+  }
+  return response;
+}
+
+function sharedImage(request) {
+  if (!pendingImages.has(request.url)) {
+    pendingImages.set(request.url, publicImage(request).finally(() => pendingImages.delete(request.url)));
+  }
+  return pendingImages.get(request.url).then(response => response.clone());
+}
 
 // Keep initial pre-cache lightweight; large models (5.46 MB) & sign images cache on first use.
 const CORE_PRECACHE = [
-  "./css/styles.css?v=2",
-  "./scripts/nav.js",
+  "./css/styles.css?v=12",
+  "./scripts/nav.js?v=11",
+  "./assets/unavailable.svg",
   "./logo.png",
   "./models/gestures.json?v=5",
 ];
@@ -94,6 +133,18 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin === self.location.origin) {
     if (url.pathname.endsWith("/sw.js")) return;
+    if (/^\/api\/gestures\/[a-f0-9-]{36}$/.test(url.pathname) && /^\?image=[a-f0-9]{24}$/.test(url.search)) {
+      event.respondWith(sharedImage(request));
+      return;
+    }
+    if (url.pathname.startsWith("/api/")) return;
+    // Keep development assets fresh when running the local server.
+    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+      if (request.mode === "navigate" || /^(\/scripts|\/css|\/models|\/assets)\//.test(url.pathname)) {
+        event.respondWith(networkFirst(request, SHELL_CACHE));
+      }
+      return;
+    }
 
     if (request.mode === "navigate") {
       event.respondWith(networkFirst(request, SHELL_CACHE));

@@ -1,7 +1,7 @@
 import { authenticateRequest } from "../../lib/auth.js";
 import { ensureSchema, getSql } from "../../lib/db.js";
 import { handleApiError, readJsonBody, sendJson } from "../../lib/http.js";
-import { deleteGestureObject, isR2Configured } from "../../lib/r2.js";
+import { deleteGestureObject, imageVersion, isR2Configured, readGestureImage } from "../../lib/r2.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,6 +14,27 @@ export default async function handler(req, res) {
     const id = String(req.query?.id || "").trim();
     if (!UUID_RE.test(id)) {
       return sendJson(res, 400, { error: "Invalid gesture ID" });
+    }
+
+    if (req.method === "GET") {
+      const sql = getSql();
+      const [approved] = await sql`
+        SELECT image_key FROM custom_gestures
+        WHERE id = ${id} AND visibility = 'public' AND status = 'approved'
+      `;
+      if (!approved || req.query.image !== imageVersion(approved.image_key)) {
+        return sendJson(res, 404, { error: "Image unavailable" });
+      }
+      let bytes;
+      try {
+        bytes = await readGestureImage(approved.image_key);
+      } catch (error) {
+        const missing = error.$metadata?.httpStatusCode === 404;
+        return sendJson(res, missing ? 404 : 503, { error: "Image unavailable" });
+      }
+      res.setHeader("Content-Type", "image/webp");
+      res.setHeader("Cache-Control", "public, max-age=86400, immutable");
+      return res.end(bytes);
     }
 
     const user = await authenticateRequest(req, { required: true });

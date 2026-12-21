@@ -6,7 +6,7 @@ import {
   moderateCloudGesture,
   updateAdminUserRole,
 } from "./gestures-api.js";
-import { setSkeletonImageSrc } from "./nav.js";
+import { setSkeletonImageSrc } from "./nav.js?v=11";
 
 const adminAccessState = document.getElementById("adminAccessState");
 const adminAccessTitle = document.getElementById("adminAccessTitle");
@@ -204,9 +204,9 @@ function buildAdminGestureRow(g) {
 
   const thumb = document.createElement("img");
   thumb.className = "admin-thumb";
-  thumb.src = g.image;
   thumb.alt = `Gesture ${g.name}`;
   thumb.loading = "lazy";
+  thumb.src = g.image;
   thumb.addEventListener("click", () => openPreview(g));
 
   const info = document.createElement("div");

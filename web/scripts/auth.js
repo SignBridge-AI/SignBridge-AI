@@ -39,6 +39,7 @@ function saveUserHint(user) {
       localStorage.removeItem(AUTH_HINT_KEY);
       localStorage.removeItem("signbridge_admin_hint_v1");
       sessionStorage.removeItem("signbridge_admin_data_v1");
+      sessionStorage.removeItem("signbridge_session_links_v1");
       document.documentElement.classList.remove("is-admin-cached");
     }
   } catch {

@@ -178,6 +178,14 @@ export function setSkeletonImageSrc(img, src, alt) {
 }
 
 function initImageSkeletons() {
+  document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) ||
+        !img.matches(".sign-chip-img, .admin-thumb, #dialogImg") ||
+        !img.getAttribute("src") || img.src.endsWith("/assets/unavailable.svg")) return;
+    img.closest(".img-skeleton-frame")?.classList.remove("is-loading");
+    img.src = "./assets/unavailable.svg";
+  }, true);
   for (const img of document.querySelectorAll(".img-skeleton-frame img")) {
     bindImageSkeleton(img);
   }
@@ -185,21 +193,7 @@ function initImageSkeletons() {
 
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) return;
-  const host = window.location.hostname;
-  if (host === "localhost" || host === "127.0.0.1") {
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((regs) => regs.forEach((r) => r.unregister()))
-      .catch(() => {});
-    return;
-  }
-  window.addEventListener(
-    "load",
-    () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    },
-    { once: true }
-  );
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
 let navAuthState = { user: null, cloudEnabled: false, isAdmin: false };
