@@ -4,7 +4,7 @@ import {
   HandLandmarker,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm";
 import { getCachedUserHint, getSession } from "./auth.js";
-import { fetchCloudGestures } from "./gestures-api.js";
+import { fetchCloudGestures } from "./gestures-api.js?v=2";
 import {
   CUSTOM_GESTURES_KEY,
   extractSingleHand78,

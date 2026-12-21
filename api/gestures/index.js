@@ -6,17 +6,17 @@ import { handleApiError, readJsonBody, sendJson } from "../../lib/http.js";
 import { moderatePublicImage } from "../../lib/moderation.js";
 import {
   deleteGestureObject,
-  isR2Configured,
+  isStorageConfigured,
   resolveGestureImageUrl,
   uploadGestureWebp,
-} from "../../lib/r2.js";
+} from "../../lib/storage.js";
 import {
   decodeImageBuffer,
   gestureUploadSchema,
   sanitizeToWebp320,
 } from "../../lib/validation.js";
 
-const MAX_USER_GESTURES = 50;
+const PAGE_SIZE = 30;
 
 function formatRow(row, imageUrl, currentUserId, includeOwnerInfo = false) {
   const vec = Array.isArray(row.vec) ? row.vec.map(Number) : [];
@@ -39,6 +39,7 @@ function formatRow(row, imageUrl, currentUserId, includeOwnerInfo = false) {
     const name = row.owner_name?.trim();
     base.ownerName = name && !name.includes("@") ? name : null;
   }
+  if (!vec.length) return base;
   if (base.handsCount === 2) {
     base.vec156 = vec;
     if (typeof row.wrist_dist_norm === "number") {
@@ -59,7 +60,7 @@ async function publicCounts() {
     builtinCounts = { gestures: JSON.parse(gestures).gestures.length, isl: JSON.parse(isl).classes.length };
   }
   let approved = 0;
-  if (process.env.DATABASE_URL && isR2Configured()) {
+  if (process.env.DATABASE_URL && isStorageConfigured()) {
     await ensureSchema();
     const sql = getSql();
     const [row] = await sql`
@@ -78,7 +79,7 @@ export default async function handler(req, res) {
       if (req.query?.counts === "1") {
         return sendJson(res, 200, await publicCounts());
       }
-      if (!process.env.DATABASE_URL || !isR2Configured()) {
+      if (!process.env.DATABASE_URL || !isStorageConfigured()) {
         return sendJson(res, 200, { configured: false, gestures: [] });
       }
 
@@ -87,46 +88,59 @@ export default async function handler(req, res) {
       const user = await authenticateRequest(req, { required: false });
       const wantAdminQueue = Boolean(user?.isAdmin && req.query?.admin === "1");
 
-      let rows;
-      if (wantAdminQueue) {
-        rows = await sql`
-          SELECT
-            cg.id, cg.user_id, cg.name, cg.hands_count, cg.vec, cg.wrist_dist_norm,
-            cg.image_key, cg.visibility, cg.status, cg.created_at,
-            ur.name AS owner_name, ur.email AS owner_email
-          FROM custom_gestures cg
-          LEFT JOIN user_roles ur ON ur.user_id = cg.user_id
-          WHERE cg.visibility = 'public'
-             OR cg.user_id = ${user.id}
-          ORDER BY
-            CASE WHEN cg.visibility = 'public' AND cg.status = 'pending' THEN 0 ELSE 1 END,
-            cg.created_at DESC
-          LIMIT 250
-        `;
-      } else if (user) {
-        rows = await sql`
-          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at,
-            (SELECT ur.name FROM user_roles ur WHERE ur.user_id = cg.user_id) AS owner_name
-          FROM custom_gestures cg
-          WHERE (visibility = 'public' AND status = 'approved')
-             OR user_id = ${user.id}
-          ORDER BY created_at DESC
-          LIMIT 200
-        `;
-      } else {
-        rows = await sql`
-          SELECT id, user_id, name, hands_count, vec, wrist_dist_norm, image_key, visibility, status, created_at,
-            (SELECT ur.name FROM user_roles ur WHERE ur.user_id = cg.user_id) AS owner_name
-          FROM custom_gestures cg
-          WHERE visibility = 'public' AND status = 'approved'
-          ORDER BY created_at DESC
-          LIMIT 150
-        `;
+      const query = req.query || {};
+      const page = Number(query.page ?? 1);
+      if (!Number.isSafeInteger(page) || page < 1 || page > 2147483647) {
+        return sendJson(res, 400, { error: "Invalid page" });
       }
-
+      const detector = query.mode === "detect";
+      const scope = ["private", "public"].includes(query.scope) ? query.scope : "both";
+      const status = ["pending", "approved", "rejected", "reviewed"].includes(query.status)
+        ? query.status : "all";
+      const search = String(query.q || "").trim().slice(0, 128);
+      const size = detector ? 200 : PAGE_SIZE;
+      // Reference pages can begin with built-in and device-only cards.
+      const prefix = !detector && !wantAdminQueue && Number.isSafeInteger(Number(query.prefix))
+        ? Math.max(0, Number(query.prefix)) : 0;
+      const start = (page - 1) * size;
+      const limit = Math.min(size, Math.max(0, start + size - prefix));
+      const offset = Math.max(0, start - prefix);
+      const result = await sql`
+        WITH accessible AS (
+          SELECT id, status, created_at
+          FROM custom_gestures
+          WHERE CASE WHEN ${wantAdminQueue}::boolean THEN visibility = 'public'
+            ELSE ((visibility = 'public' AND status = 'approved') OR user_id = ${user?.id || null})
+              AND (${scope} = 'both' OR visibility = ${scope})
+            END
+            AND strpos(lower(name), lower(${search})) > 0
+        ), selected AS (
+          SELECT id FROM accessible
+          WHERE NOT ${wantAdminQueue}::boolean OR ${status} = 'all'
+            OR status = ${status} OR (${status} = 'reviewed' AND status <> 'pending')
+          ORDER BY created_at DESC, id DESC
+          LIMIT ${limit} OFFSET ${offset}
+        ), counts AS (
+          SELECT count(*)::int AS total,
+            (count(*) FILTER (WHERE status = 'pending'))::int AS pending,
+            (count(*) FILTER (WHERE status = 'approved'))::int AS approved,
+            (count(*) FILTER (WHERE status = 'rejected'))::int AS rejected
+          FROM accessible
+        )
+        SELECT counts.*, cg.id, cg.name, cg.user_id, cg.hands_count,
+          cg.visibility, cg.status, cg.created_at, cg.image_key,
+          CASE WHEN ${detector}::boolean THEN cg.vec END AS vec, cg.wrist_dist_norm,
+          ur.name AS owner_name, CASE WHEN ${wantAdminQueue}::boolean THEN ur.email END AS owner_email
+        FROM counts LEFT JOIN selected ON true
+        LEFT JOIN custom_gestures cg ON selected.id = cg.id
+        LEFT JOIN user_roles ur ON ur.user_id = cg.user_id
+        ORDER BY cg.created_at DESC, cg.id DESC
+      `;
+      const { total, pending, approved, rejected } = result[0];
+      const rows = result.filter(row => row.id);
       const gestures = await Promise.all(
         rows.map(async (row) => {
-          const imgUrl = await resolveGestureImageUrl(row);
+          const imgUrl = detector ? undefined : await resolveGestureImageUrl(row);
           return formatRow(row, imgUrl, user?.id || null, wantAdminQueue);
         })
       );
@@ -134,12 +148,14 @@ export default async function handler(req, res) {
       return sendJson(res, 200, {
         configured: true,
         isAdmin: Boolean(user?.isAdmin),
+        page, total, pageSize: size,
+        stats: wantAdminQueue ? { pending, approved, rejected } : undefined,
         gestures,
       });
     }
 
     if (req.method === "POST") {
-      if (!process.env.DATABASE_URL || !isR2Configured()) {
+      if (!process.env.DATABASE_URL || !isStorageConfigured()) {
         return sendJson(res, 503, { error: "Cloud storage is not configured on this server yet" });
       }
 
@@ -162,19 +178,6 @@ export default async function handler(req, res) {
         LIMIT 1
       `;
       const existing = existingRows[0] || null;
-
-      if (!existing) {
-        const countRows = await sql`
-          SELECT count(*)::int AS total
-          FROM custom_gestures
-          WHERE user_id = ${user.id}
-        `;
-        if ((countRows[0]?.total || 0) >= MAX_USER_GESTURES) {
-          return sendJson(res, 400, {
-            error: `Cloud limit of ${MAX_USER_GESTURES} gestures reached. Remove an older gesture first.`,
-          });
-        }
-      }
 
       const rawBuffer = decodeImageBuffer(input.imageData);
       const webpBuffer = await sanitizeToWebp320(rawBuffer);

@@ -1,10 +1,11 @@
+import { PAGE_SIZE } from "./pagination.js";
 import { getAuthConfig, getCachedUserHint, getSession } from "./auth.js";
 import {
   canvasToWebpDataUrl,
   deleteCloudGesture,
   fetchCloudGestures,
   uploadCloudGesture,
-} from "./gestures-api.js";
+} from "./gestures-api.js?v=2";
 import {
   buildGestureTemplate,
   GESTURE_SCOPE_KEY,
@@ -62,7 +63,36 @@ const removeCancelBtn = document.getElementById("removeCancelBtn");
 const removeConfirmBtn = document.getElementById("removeConfirmBtn");
 
 let builtinGestures = [];
-let cloudGestures = [];
+let islClasses = [];
+let requestNumber = 0;
+let gesturePage = 0;
+const moreGestures = loadMoreButton(gesturesGrid, "gestures", () => renderGestures(gesturePage + 1));
+const moreISL = loadMoreButton(signsGrid, "ISL signs", () => renderISL(signsGrid.childElementCount));
+
+function loadMoreButton(grid, name, load) {
+  const container = document.createElement("div");
+  container.className = "list-pages";
+  container.hidden = true;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = "Load More";
+  button.setAttribute("aria-label", "Load more " + name);
+  button.setAttribute("aria-controls", grid.id);
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = "Loading…";
+    try {
+      await load();
+    } finally {
+      button.disabled = false;
+      button.textContent = "Load More";
+    }
+  };
+  container.append(button);
+  grid.after(container);
+  return container;
+}
 let localCustomGestures = loadCustomGestures();
 let gestureScope = loadGestureScope();
 const scopeInputs = Array.from(document.querySelectorAll('input[name="gestureScope"]'));
@@ -244,8 +274,10 @@ function setFormMsg(text, kind = "") {
 
 window.addEventListener("signbridge:authchange", async (e) => {
   currentUser = e.detail?.user || null;
+  clearGroup("gesture", gesturesGrid);
+  previewDialog?.close();
   updateAccountUI();
-  await refreshCloudGestures();
+  await renderGestures();
 });
 
 function toggleVisDropdown(open) {
@@ -370,7 +402,7 @@ syncLocalBtn?.addEventListener("click", async () => {
   saveCustomGestures(localCustomGestures);
   syncLocalBtn.disabled = false;
   updateAccountUI();
-  await refreshCloudGestures();
+  await renderGestures();
   setFormMsg(
     synced > 0 ? `Synced ${synced} gesture(s) to cloud` : "Could not sync local gestures",
     synced > 0 ? "ok" : "error"
@@ -458,10 +490,31 @@ function makeCard(
   return entry;
 }
 
-function applyFilter() {
-  const query = signFilterInput.value.trim().toLowerCase();
-  for (const entry of cardEntries) {
-    entry.card.hidden = Boolean(query && !entry.label.includes(query));
+function matchesSearch(name) {
+  return name.toLowerCase().includes(signFilterInput.value.trim().toLowerCase());
+}
+
+function clearGroup(group, grid) {
+  for (let i = cardEntries.length - 1; i >= 0; i--) {
+    if (cardEntries[i].group === group) cardEntries.splice(i, 1);
+  }
+  grid.replaceChildren();
+}
+
+function renderISL(start = 0) {
+  if (!start) clearGroup("isl", signsGrid);
+  const matches = islClasses.filter(matchesSearch);
+  moreISL.hidden = start + PAGE_SIZE >= matches.length;
+  for (const label of matches.slice(start, start + PAGE_SIZE)) {
+    const entry = makeCard({
+      displayName: label,
+      imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.webp`,
+      badge: "ISL Sign",
+      desc: "Indian Sign Language (2-Hand Combined)",
+    });
+    entry.group = "isl";
+    signsGrid.appendChild(entry.card);
+    cardEntries.push(entry);
   }
 }
 
@@ -478,19 +531,29 @@ function getCloudPillAndBadge(g) {
   return { pill: { text: "Private", kind: "" }, badge: "Private Cloud" };
 }
 
-function renderGestures() {
-  for (let i = cardEntries.length - 1; i >= 0; i -= 1) {
-    if (cardEntries[i].group === "gesture") cardEntries.splice(i, 1);
-  }
-  gesturesGrid.innerHTML = "";
-
+async function renderGestures(page = 1) {
+  const request = ++requestNumber;
   const effectiveScope = currentUser ? gestureScope : "public";
   const includePublic = effectiveScope === "public" || effectiveScope === "both";
   const includePrivate = effectiveScope === "private" || effectiveScope === "both";
+  const builtins = includePublic ? builtinGestures.filter(g => matchesSearch(g.name)) : [];
+  const local = includePrivate ? localCustomGestures.filter(g => matchesSearch(g.name)) : [];
+  const prefix = builtins.length + local.length;
+  if (page === 1) moreGestures.hidden = true;
+  const data = await fetchCloudGestures({
+    reference: true, page, scope: effectiveScope, prefix, q: signFilterInput.value.trim(),
+  });
+  if (request !== requestNumber) return;
+  gesturePage = page;
+  if (page === 1) clearGroup("gesture", gesturesGrid);
+  const start = (page - 1) * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
+  moreGestures.hidden = end >= prefix + (data.total || 0);
+  const cloudGestures = data.gestures || [];
   let renderedCount = 0;
 
   if (includePublic) {
-    for (const g of builtinGestures) {
+    for (const g of builtins.slice(start, end)) {
       const entry = makeCard({
         displayName: g.name,
         imgSrc: g.image,
@@ -532,7 +595,7 @@ function renderGestures() {
         onRemove: async () => {
           try {
             await deleteCloudGesture(g.id);
-            await refreshCloudGestures();
+            await renderGestures();
             setFormMsg(`Removed "${g.name}"`, "ok");
             return true;
           } catch (err) {
@@ -549,7 +612,8 @@ function renderGestures() {
   }
 
   if (includePrivate) {
-    localCustomGestures.forEach((g, idx) => {
+    local.slice(Math.max(0, start - builtins.length), Math.max(0, end - builtins.length)).forEach(g => {
+      const idx = localCustomGestures.indexOf(g);
       const entry = makeCard(
         {
           displayName: g.name,
@@ -577,25 +641,14 @@ function renderGestures() {
     });
   }
 
-  if (renderedCount === 0 && gestureScope === "private") {
+  if (page === 1 && renderedCount === 0) {
     const empty = document.createElement("p");
     empty.className = "admin-empty gestures-empty-msg";
-    empty.textContent = currentUser
+    empty.textContent = signFilterInput.value.trim() ? "No gestures match your search." : currentUser
       ? "No custom private gestures yet — upload a hand photo above to add one."
       : "Sign in and upload a custom gesture above to use Custom (Private) mode.";
     gesturesGrid.appendChild(empty);
   }
-
-  applyFilter();
-}
-
-async function refreshCloudGestures() {
-  // The moderation queue belongs only in the Admin Panel.
-  const data = await fetchCloudGestures({ reference: true });
-  cloudGestures = Array.isArray(data.gestures)
-    ? data.gestures.filter(g => g.isOwner || (g.visibility === "public" && g.status === "approved"))
-    : [];
-  renderGestures();
 }
 
 async function getImageLandmarker() {
@@ -794,7 +847,7 @@ addGestureForm?.addEventListener("submit", async (e) => {
       clearInterval(progressTrickleTimer);
       progressTrickleTimer = null;
       setUploadProgress(92, "Almost done, updating list...");
-      await refreshCloudGestures();
+      await renderGestures();
       addGestureForm.reset();
       setVisibilityValue("private");
       if (gestureFileName) gestureFileName.textContent = "Choose hand photo...";
@@ -878,26 +931,22 @@ async function init() {
     updateAccountUI();
 
     builtinGestures = Array.isArray(gesturesRes.gestures) ? gesturesRes.gestures : [];
-    await refreshCloudGestures();
+    await renderGestures();
 
-    const classes = (islData.classes || []).map(String);
-    signsGrid.innerHTML = "";
-    for (const label of classes) {
-      const entry = makeCard({
-        displayName: label,
-        imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.webp`,
-        badge: "ISL Sign",
-        desc: "Indian Sign Language (2-Hand Combined)",
-      });
-      entry.group = "isl";
-      signsGrid.appendChild(entry.card);
-      cardEntries.push(entry);
-    }
+    islClasses = (islData.classes || []).map(String);
+    renderISL();
   } catch (err) {
     renderGestures();
     signsGrid.textContent = `Failed to load signs: ${err.message}`;
   }
 }
 
-signFilterInput.addEventListener("input", applyFilter);
+let searchTimer;
+signFilterInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  requestNumber++;
+  moreGestures.hidden = true;
+  renderISL();
+  searchTimer = setTimeout(renderGestures, 200);
+});
 init();

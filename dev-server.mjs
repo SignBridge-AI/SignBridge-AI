@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isR2Configured } from "./lib/r2.js";
+import { isStorageConfigured } from "./lib/storage.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(ROOT, "web");
@@ -129,6 +129,6 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, "127.0.0.1", () => {
   console.log(`SignBridge AI local server running at http://localhost:${PORT}`);
   console.log(
-    `Config loaded -> DB: ${Boolean(process.env.DATABASE_URL)} | Auth: ${Boolean(process.env.NEON_AUTH_URL)} | Storage: ${isR2Configured()}`
+    `Config loaded -> DB: ${Boolean(process.env.DATABASE_URL)} | Auth: ${Boolean(process.env.NEON_AUTH_URL)} | Storage: ${isStorageConfigured()}`
   );
 });

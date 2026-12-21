@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node dev-server.mjs"
   },
-  "description": "SignBridge AI — Browser sign/gesture detection with Neon Postgres, Neon Auth, and Cloudflare R2",
+  "description": "SignBridge AI — Browser sign/gesture detection with Neon Postgres, Neon Auth, and Neon Object Storage",
   "engines": {
     "node": ">=20.0.0"
   },

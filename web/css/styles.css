@@ -3481,6 +3481,30 @@ html.is-admin-cached #adminPanel {
   display: flex;
 }
 
+.list-pages:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.list-pages .btn {
+  min-width: 36px;
+  min-height: 38px;
+  padding-inline: 10px;
+}
+
+.list-pages [aria-current] {
+  background: var(--primary);
+  color: white;
+}
+
+.signs-chip-grid, .admin-panel-body {
+  scroll-margin-top: 100px;
+}
+
 .admin-dashboard {
   display: flex;
   flex-direction: column;
