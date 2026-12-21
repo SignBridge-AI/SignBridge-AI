@@ -2706,7 +2706,7 @@ select:focus,
 
 .nav-auth-btn.is-signed-in:hover:not(:disabled) {
   background: var(--surface-subtle);
-  border-color: rgba(37, 99, 235, 0.35);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
   transform: none;
 }
@@ -2715,8 +2715,8 @@ select:focus,
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-size: 0.76rem;
   font-weight: 700;
   display: grid;
@@ -2737,8 +2737,13 @@ select:focus,
 }
 
 .profile-dropdown.open .nav-auth-btn.is-signed-in {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.profile-dropdown :focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 3px;
 }
 
 .profile-dropdown.open .nav-profile-caret {
@@ -2776,8 +2781,8 @@ select:focus,
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 0.92rem;
   display: grid;
@@ -2840,8 +2845,8 @@ select:focus,
 }
 
 .profile-item-icon.blue {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
 }
 
 .profile-item-icon.danger {
