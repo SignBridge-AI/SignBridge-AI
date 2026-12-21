@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from "./pagination.js";
+import { PAGE_SIZE, pager } from "./pagination.js?v=2";
 import { getAuthConfig, getCachedUserHint, getSession } from "./auth.js";
 import {
   canvasToWebpDataUrl,
@@ -65,34 +65,8 @@ const removeConfirmBtn = document.getElementById("removeConfirmBtn");
 let builtinGestures = [];
 let islClasses = [];
 let requestNumber = 0;
-let gesturePage = 0;
-const moreGestures = loadMoreButton(gesturesGrid, "gestures", () => renderGestures(gesturePage + 1));
-const moreISL = loadMoreButton(signsGrid, "ISL signs", () => renderISL(signsGrid.childElementCount));
-
-function loadMoreButton(grid, name, load) {
-  const container = document.createElement("div");
-  container.className = "list-pages";
-  container.hidden = true;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "btn btn-secondary";
-  button.textContent = "Load More";
-  button.setAttribute("aria-label", "Load more " + name);
-  button.setAttribute("aria-controls", grid.id);
-  button.onclick = async () => {
-    button.disabled = true;
-    button.textContent = "Loading…";
-    try {
-      await load();
-    } finally {
-      button.disabled = false;
-      button.textContent = "Load More";
-    }
-  };
-  container.append(button);
-  grid.after(container);
-  return container;
-}
+const builtinGrid = document.getElementById("builtinGrid");
+const pages = pager(gesturesGrid, "Uploaded gestures", () => renderGestures(pages.page));
 let localCustomGestures = loadCustomGestures();
 let gestureScope = loadGestureScope();
 const scopeInputs = Array.from(document.querySelectorAll('input[name="gestureScope"]'));
@@ -128,7 +102,9 @@ let isRemoving = false;
 const cardEntries = [];
 
 function getVisibleEntries() {
-  return cardEntries.filter((e) => !e.card.hidden);
+  return ["builtin", "gesture", "isl"].flatMap(group =>
+    cardEntries.filter(e => e.group === group && !e.card.hidden)
+  );
 }
 
 function showPreviewEntry(entry) {
@@ -501,11 +477,10 @@ function clearGroup(group, grid) {
   grid.replaceChildren();
 }
 
-function renderISL(start = 0) {
-  if (!start) clearGroup("isl", signsGrid);
+function renderISL() {
+  clearGroup("isl", signsGrid);
   const matches = islClasses.filter(matchesSearch);
-  moreISL.hidden = start + PAGE_SIZE >= matches.length;
-  for (const label of matches.slice(start, start + PAGE_SIZE)) {
+  for (const label of matches) {
     const entry = makeCard({
       displayName: label,
       imgSrc: `./assets/isl_signs/${encodeURIComponent(label)}.webp`,
@@ -538,34 +513,34 @@ async function renderGestures(page = 1) {
   const includePrivate = effectiveScope === "private" || effectiveScope === "both";
   const builtins = includePublic ? builtinGestures.filter(g => matchesSearch(g.name)) : [];
   const local = includePrivate ? localCustomGestures.filter(g => matchesSearch(g.name)) : [];
-  const prefix = builtins.length + local.length;
-  if (page === 1) moreGestures.hidden = true;
-  const data = await fetchCloudGestures({
-    reference: true, page, scope: effectiveScope, prefix, q: signFilterInput.value.trim(),
-  });
-  if (request !== requestNumber) return;
-  gesturePage = page;
-  if (page === 1) clearGroup("gesture", gesturesGrid);
-  const start = (page - 1) * PAGE_SIZE;
-  const end = start + PAGE_SIZE;
-  moreGestures.hidden = end >= prefix + (data.total || 0);
-  const cloudGestures = data.gestures || [];
-  let renderedCount = 0;
-
-  if (includePublic) {
-    for (const g of builtins.slice(start, end)) {
+  const prefix = local.length;
+  if (page === 1) {
+    clearGroup("builtin", builtinGrid);
+    builtinGrid.parentElement.hidden = !builtins.length;
+    for (const g of builtins) {
       const entry = makeCard({
         displayName: g.name,
         imgSrc: g.image,
         badge: g.handsCount === 2 ? "2-Hand Gesture" : "1-Hand Gesture",
         desc: g.description || "",
       });
-      entry.group = "gesture";
-      gesturesGrid.appendChild(entry.card);
+      entry.group = "builtin";
+      builtinGrid.appendChild(entry.card);
       cardEntries.push(entry);
-      renderedCount += 1;
     }
   }
+  const data = await fetchCloudGestures({
+    reference: true, page, scope: effectiveScope, prefix, q: signFilterInput.value.trim(),
+  });
+  if (request !== requestNumber) return;
+  pages.page = page;
+  pages.update(prefix + (data.total || 0));
+  if (pages.page !== page) return renderGestures(pages.page);
+  clearGroup("gesture", gesturesGrid);
+  const start = pages.start;
+  const end = start + PAGE_SIZE;
+  const cloudGestures = data.gestures || [];
+  let renderedCount = 0;
 
   for (const g of cloudGestures) {
     if (g.visibility === "public" && g.status === "rejected" && !g.isOwner) {
@@ -595,7 +570,7 @@ async function renderGestures(page = 1) {
         onRemove: async () => {
           try {
             await deleteCloudGesture(g.id);
-            await renderGestures();
+            await renderGestures(pages.page);
             setFormMsg(`Removed "${g.name}"`, "ok");
             return true;
           } catch (err) {
@@ -612,7 +587,7 @@ async function renderGestures(page = 1) {
   }
 
   if (includePrivate) {
-    local.slice(Math.max(0, start - builtins.length), Math.max(0, end - builtins.length)).forEach(g => {
+    local.slice(start, end).forEach(g => {
       const idx = localCustomGestures.indexOf(g);
       const entry = makeCard(
         {
@@ -628,7 +603,7 @@ async function renderGestures(page = 1) {
             localCustomGestures.splice(idx, 1);
             saveCustomGestures(localCustomGestures);
             updateAccountUI();
-            renderGestures();
+            renderGestures(pages.page);
             setFormMsg(`Removed "${g.name}" from device`, "ok");
             return true;
           },
@@ -644,9 +619,8 @@ async function renderGestures(page = 1) {
   if (page === 1 && renderedCount === 0) {
     const empty = document.createElement("p");
     empty.className = "admin-empty gestures-empty-msg";
-    empty.textContent = signFilterInput.value.trim() ? "No gestures match your search." : currentUser
-      ? "No custom private gestures yet — upload a hand photo above to add one."
-      : "Sign in and upload a custom gesture above to use Custom (Private) mode.";
+    empty.textContent = signFilterInput.value.trim() ? "No uploads match your search."
+      : effectiveScope === "private" ? "No private gestures yet." : "No uploaded gestures yet.";
     gesturesGrid.appendChild(empty);
   }
 }
@@ -945,7 +919,6 @@ let searchTimer;
 signFilterInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   requestNumber++;
-  moreGestures.hidden = true;
   renderISL();
   searchTimer = setTimeout(renderGestures, 200);
 });
