@@ -1,4 +1,4 @@
-const SHELL_CACHE = "signbridge-shell-v35";
+const SHELL_CACHE = "signbridge-shell-v36";
 const ASSET_CACHE = "signbridge-assets-v1";
 const IMAGE_CACHE = "signbridge-public-images-v1";
 const ACTIVE_CACHES = new Set([SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE]);
@@ -42,7 +42,7 @@ function sharedImage(request) {
 
 // Keep initial pre-cache lightweight; large models (5.46 MB) & sign images cache on first use.
 const CORE_PRECACHE = [
-  "./css/styles.css?v=32",
+  "./css/styles.css?v=33",
   "./scripts/nav.js?v=17",
   "./assets/unavailable.svg",
   "./logo.png",

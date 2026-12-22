@@ -1127,8 +1127,9 @@ select:focus,
   .nav-cta-btn.nav-auth-btn {
     display: inline-flex;
     min-height: 34px;
-    padding: 5px 11px;
+    padding: 5px 14px;
     font-size: 0.82rem;
+    border-radius: 999px;
   }
 
   .nav-cta-btn.nav-auth-btn.is-signed-in {
@@ -2727,6 +2728,37 @@ select:focus,
   transform: translateY(-3px);
 }
 
+.nav-cta-btn.nav-auth-btn:not(.is-signed-in) {
+  border-radius: 999px;
+  padding: 7px 18px;
+  min-height: 36px;
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  letter-spacing: -0.005em;
+  transition: none;
+}
+
+.nav-cta-btn.nav-auth-btn:not(.is-signed-in):hover:not(:disabled) {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: none;
+}
+
+.nav-cta-btn.nav-auth-btn:not(.is-signed-in):active:not(:disabled) {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: none;
+}
+
+.nav-cta-btn.nav-auth-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 3px rgba(37, 99, 235, 0.28);
+}
+
 .nav-auth-btn.is-signed-in {
   background: var(--surface);
   color: var(--text);
@@ -2775,8 +2807,8 @@ select:focus,
 }
 
 .profile-dropdown :focus-visible {
-  outline: 2px solid var(--text-secondary);
-  outline-offset: 3px;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24);
 }
 
 .profile-dropdown.open .nav-profile-caret {
