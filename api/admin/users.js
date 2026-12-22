@@ -25,15 +25,32 @@ export default async function handler(req, res) {
     const sql = getSql();
 
     if (req.method === "GET") {
-      const rows = await sql`
-        SELECT r.user_id, r.email, r.name, r.role::text AS role, r.updated_at, u.image
-        FROM user_roles r
-        LEFT JOIN neon_auth."user" u ON u.id::text = r.user_id
-        ORDER BY
-          CASE WHEN r.role = 'admin' THEN 0 ELSE 1 END,
-          r.updated_at DESC,
-          r.email ASC NULLS LAST, r.user_id
-      `;
+      const [rows, accountRows] = await Promise.all([
+        sql`
+          SELECT r.user_id, r.email, r.name, r.role::text AS role, r.updated_at, u.image
+          FROM user_roles r
+          LEFT JOIN neon_auth."user" u ON u.id::text = r.user_id
+          ORDER BY
+            CASE WHEN r.role = 'admin' THEN 0 ELSE 1 END,
+            r.updated_at DESC,
+            r.email ASC NULLS LAST, r.user_id
+        `,
+        sql`
+          SELECT "userId"::text AS user_id, "providerId"::text AS provider_id
+          FROM neon_auth.account
+        `.catch((err) => {
+          console.error("[admin/users] neon_auth.account query failed:", err?.message || err);
+          return [];
+        }),
+      ]);
+      const providerMap = new Map();
+      for (const a of accountRows) {
+        const uid = a?.user_id ? String(a.user_id) : "";
+        const pid = a?.provider_id ? String(a.provider_id).trim().toLowerCase() : "";
+        if (!uid || !pid) continue;
+        if (!providerMap.has(uid)) providerMap.set(uid, new Set());
+        providerMap.get(uid).add(pid);
+      }
       return sendJson(res, 200, {
         currentUserId: user.id,
         users: rows.map((r) => ({
@@ -42,6 +59,9 @@ export default async function handler(req, res) {
           name: r.name || null,
           image: r.image || null,
           role: r.role === "admin" ? "admin" : "user",
+          providers: providerMap.has(r.user_id)
+            ? Array.from(providerMap.get(r.user_id)).sort()
+            : [],
           isSelf: r.user_id === user.id,
           updatedAt: r.updated_at,
         })),

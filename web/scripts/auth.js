@@ -38,7 +38,7 @@ function saveUserHint(user) {
     } else {
       localStorage.removeItem(AUTH_HINT_KEY);
       localStorage.removeItem("signbridge_admin_hint_v1");
-      sessionStorage.removeItem("signbridge_admin_data_v1");
+      sessionStorage.removeItem("signbridge_admin_data_v2");
       sessionStorage.removeItem("signbridge_session_links_v1");
       document.documentElement.classList.remove("is-admin-cached");
     }
@@ -275,6 +275,10 @@ export function signInWithGoogle(callbackURL = window.location.href) {
 
 export function signInWithMicrosoft(callbackURL = window.location.href) {
   return signInWithSocial("microsoft", callbackURL);
+}
+
+export function signInWithGitHub(callbackURL = window.location.href) {
+  return signInWithSocial("github", callbackURL);
 }
 
 export async function signOutUser() {

@@ -2,6 +2,7 @@ import {
   consumeAuthErrorFromUrl,
   getAuthConfig,
   getSession,
+  signInWithGitHub,
   signInWithGoogle,
   signInWithMicrosoft,
   signOutUser,
@@ -13,6 +14,8 @@ const outPanel = document.getElementById("signinSignedOutPanel");
 const inPanel = document.getElementById("signinSignedInPanel");
 const googleBtn = document.getElementById("signinGoogleBtn");
 const microsoftBtn = document.getElementById("signinMicrosoftBtn");
+const githubBtn = document.getElementById("signinGitHubBtn");
+const providerBtns = [googleBtn, microsoftBtn, githubBtn].filter(Boolean);
 const msgEl = document.getElementById("signinMsg");
 const avatarEl = document.getElementById("signinAvatar");
 const nameEl = document.getElementById("signinUserName");
@@ -69,15 +72,10 @@ function renderSignedOut(cloudEnabled) {
   if (inPanel) inPanel.hidden = true;
   if (outPanel) outPanel.hidden = false;
 
-  if (googleBtn) {
-    googleBtn.disabled = !cloudEnabled;
-    googleBtn.classList.remove("is-loading");
-    googleBtn.removeAttribute("aria-busy");
-  }
-  if (microsoftBtn) {
-    microsoftBtn.disabled = !cloudEnabled;
-    microsoftBtn.classList.remove("is-loading");
-    microsoftBtn.removeAttribute("aria-busy");
+  for (const pBtn of providerBtns) {
+    pBtn.disabled = !cloudEnabled;
+    pBtn.classList.remove("is-loading");
+    pBtn.removeAttribute("aria-busy");
   }
   if (!cloudEnabled) {
     setMsg("Run `npm run dev` (or configure NEON_AUTH_URL) to enable sign-in.", "info");
@@ -100,16 +98,14 @@ async function init() {
 
   const startSocialLogin = async (btn, action, errorLabel) => {
     if (!cfg?.enabled) return;
-    if (googleBtn) googleBtn.disabled = true;
-    if (microsoftBtn) microsoftBtn.disabled = true;
+    for (const pBtn of providerBtns) pBtn.disabled = true;
     btn.classList.add("is-loading");
     btn.setAttribute("aria-busy", "true");
     setMsg("");
     try {
       await action();
     } catch (err) {
-      if (googleBtn) googleBtn.disabled = !cfg?.enabled;
-      if (microsoftBtn) microsoftBtn.disabled = !cfg?.enabled;
+      for (const pBtn of providerBtns) pBtn.disabled = !cfg?.enabled;
       btn.classList.remove("is-loading");
       btn.removeAttribute("aria-busy");
       setMsg(err?.message || errorLabel, "error");
@@ -122,6 +118,10 @@ async function init() {
 
   microsoftBtn?.addEventListener("click", () => {
     startSocialLogin(microsoftBtn, () => signInWithMicrosoft(getSafeNextUrl()), "Microsoft sign-in unavailable");
+  });
+
+  githubBtn?.addEventListener("click", () => {
+    startSocialLogin(githubBtn, () => signInWithGitHub(getSafeNextUrl()), "GitHub sign-in unavailable");
   });
 
   signOutBtn?.addEventListener("click", async () => {
