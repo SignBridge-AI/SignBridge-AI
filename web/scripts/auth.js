@@ -88,7 +88,10 @@ async function authFetch(path, options = {}) {
   if (!cfg.enabled) {
     throw new Error("Cloud authentication is not configured yet");
   }
-  // Route through same-origin /api/auth proxy so session cookies work cleanly on localhost & prod
+  return requestAuth(path, options);
+}
+
+async function requestAuth(path, options = {}) {
   const url = `./api/auth${path}`;
   const res = await fetch(url, {
     credentials: "include",
@@ -127,16 +130,15 @@ export async function getSession(forceRefresh = false) {
   }
 
   inFlightSessionPromise = (async () => {
-    const cfg = await getAuthConfig();
-    if (!cfg.enabled) {
-      cachedSession = null;
-      return null;
-    }
     try {
       const qs = verifier
         ? `?neon_auth_session_verifier=${encodeURIComponent(verifier)}`
         : "";
-      const data = await authFetch(`/get-session${qs}`, { method: "GET" });
+      // The same-origin proxy validates configuration. Exchange a one-use
+      // verifier immediately while the UI loads public configuration.
+      const data = verifier
+        ? await requestAuth(`/get-session${qs}`)
+        : await authFetch("/get-session");
       cachedSession = data?.user ? data : null;
       saveUserHint(cachedSession?.user || null);
       if (!cachedSession) {
@@ -229,6 +231,24 @@ export async function signUpWithEmail(name, email, password) {
     verificationRequired: Boolean(data?.user),
     email: data?.user?.email || email,
   };
+}
+
+export function prepareProviderConnections(google, microsoft, github) {
+  for (const [button, origin] of [
+    [google, "https://accounts.google.com"],
+    [microsoft, "https://login.microsoftonline.com"],
+    [github, "https://github.com"],
+  ]) {
+    const connect = () => {
+      if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
+      const link = document.createElement("link");
+      link.rel = "preconnect";
+      link.href = origin;
+      document.head.append(link);
+    };
+    button?.addEventListener("pointerenter", connect);
+    button?.addEventListener("focus", connect);
+  }
 }
 
 export async function signInWithSocial(provider, callbackURL = window.location.href) {

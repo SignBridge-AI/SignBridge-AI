@@ -201,6 +201,13 @@ dialogRemoveBtn?.addEventListener("click", () => {
   });
 });
 
+function moderationIcon(action) {
+  const path = action === "approve" ? "M4 12l5 5L20 7" : "M6 6L18 18M18 6L6 18";
+  return `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+    fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"
+    stroke-linejoin="round"><path d="${path}"/></svg>`;
+}
+
 function buildAdminGestureRow(g) {
   const row = document.createElement("div");
   row.className = "admin-row";
@@ -249,8 +256,9 @@ function buildAdminGestureRow(g) {
   if (g.status !== "approved") {
     const approveBtn = document.createElement("button");
     approveBtn.type = "button";
-    approveBtn.className = "btn btn-primary btn-sm";
-    approveBtn.textContent = "Approve";
+    approveBtn.className = "btn moderation-icon approve";
+    approveBtn.setAttribute("aria-label", "Approve " + g.name);
+    approveBtn.innerHTML = moderationIcon("approve");
     approveBtn.addEventListener("click", async () => {
       approveBtn.disabled = true;
       try {
@@ -266,8 +274,9 @@ function buildAdminGestureRow(g) {
   if (g.status !== "rejected") {
     const rejectBtn = document.createElement("button");
     rejectBtn.type = "button";
-    rejectBtn.className = "btn btn-secondary btn-sm";
-    rejectBtn.textContent = "Reject";
+    rejectBtn.className = "btn moderation-icon reject";
+    rejectBtn.setAttribute("aria-label", "Reject " + g.name);
+    rejectBtn.innerHTML = moderationIcon("reject");
     rejectBtn.addEventListener("click", async () => {
       rejectBtn.disabled = true;
       try {

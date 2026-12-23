@@ -4,6 +4,7 @@ import {
   getCachedUserHint,
   getJwtToken,
   getSession,
+  prepareProviderConnections,
   signInWithGitHub,
   signInWithGoogle,
   signInWithMicrosoft,
@@ -331,6 +332,7 @@ function ensureAuthDialog() {
   const microsoftBtn = dialog.querySelector("#authMicrosoftBtn");
   const githubBtn = dialog.querySelector("#authGitHubBtn");
   const providerBtns = [googleBtn, microsoftBtn, githubBtn].filter(Boolean);
+  prepareProviderConnections(googleBtn, microsoftBtn, githubBtn);
   const dialogSignOutBtn = dialog.querySelector("#authDialogSignOutBtn");
 
   const setMsg = (txt, kind = "") => {

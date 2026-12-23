@@ -2,6 +2,7 @@ import {
   consumeAuthErrorFromUrl,
   getAuthConfig,
   getSession,
+  prepareProviderConnections,
   signInWithGitHub,
   signInWithGoogle,
   signInWithMicrosoft,
@@ -16,6 +17,7 @@ const googleBtn = document.getElementById("signinGoogleBtn");
 const microsoftBtn = document.getElementById("signinMicrosoftBtn");
 const githubBtn = document.getElementById("signinGitHubBtn");
 const providerBtns = [googleBtn, microsoftBtn, githubBtn].filter(Boolean);
+prepareProviderConnections(googleBtn, microsoftBtn, githubBtn);
 const msgEl = document.getElementById("signinMsg");
 const avatarEl = document.getElementById("signinAvatar");
 const nameEl = document.getElementById("signinUserName");
