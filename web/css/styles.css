@@ -217,6 +217,9 @@ h1, h2, h3, h4, .big-pred, .stat-num, .hero-title {
 
 .nav-link.active {
   color: var(--primary);
+  background: var(--primary-soft);
+  padding-inline: 12px;
+  margin-inline: -10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -360,9 +363,25 @@ h1, h2, h3, h4, .big-pred, .stat-num, .hero-title {
   transition-delay: 0ms, 0ms, 140ms, 140ms;
 }
 
+.mobile-nav-link.mobile-logout {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  gap: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mobile-logout svg {
+  width: 18px;
+  height: 18px;
+}
+
 .mobile-nav-link.active {
   background: var(--primary-soft);
-  border-color: #bfdbfe;
 }
 
 .mobile-nav-icon {
@@ -5397,7 +5416,7 @@ html.is-admin-cached #adminPanel {
 /* Shared shape for native buttons and links styled as controls. */
 .vis-dropdown .dropdown-trigger,
 body :is(button, .btn, .dev-link-btn, .dev-icon-btn, .footer-social-btn,
-  .legal-switch-link, .dropdown-option, .nav-link, .mobile-nav-link,
-  input[type="submit"], input[type="button"], input[type="reset"]) {
+  .legal-switch-link, .nav-link,
+  input[type="submit"], input[type="button"], input[type="reset"]):not(:where(.dropdown-option, .mobile-nav-link)) {
   border-radius: 9999px;
 }

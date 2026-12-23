@@ -757,7 +757,35 @@ function renderAvatarContent(el, user) {
   }
 }
 
+function updateMobileLogout(user) {
+  const list = drawer;
+  if (!list) return;
+  const existing = list.querySelector(".mobile-logout");
+  if (!user) {
+    existing?.remove();
+    return;
+  }
+  if (existing) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mobile-nav-link mobile-logout";
+  button.textContent = "Log out";
+  const icon = document.querySelector("#profileMenuSignOut svg")?.cloneNode(true);
+  if (icon) {
+    icon.setAttribute("aria-hidden", "true");
+    button.prepend(icon);
+  }
+  button.addEventListener("click", () => {
+    setMenuOpen(false);
+    menuBtn?.focus();
+    requestSignOutConfirm();
+  });
+  list.append(button);
+}
+
 function updateNavAuthButton(user) {
+  updateMobileLogout(user);
   const btn = document.getElementById("navAuthBtn");
   const inlineAuthBtn = document.getElementById("openAuthBtn");
   if (inlineAuthBtn) {
