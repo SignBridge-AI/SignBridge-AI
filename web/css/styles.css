@@ -77,6 +77,47 @@ h1, h2, h3, h4, .big-pred, .stat-num, .hero-title {
   border: 0;
 }
 
+.page-loader {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  view-transition-name: page-loader;
+  z-index: 1000;
+  pointer-events: none;
+  background: #1d4ed8;
+  transform-origin: left;
+  animation: page-progress 4s cubic-bezier(.12, 0, .06, 1) var(--loader-delay, 0ms) both,
+    page-timeout 200ms 30s forwards;
+}
+
+::view-transition-group(page-loader) {
+  z-index: 1000;
+  animation-duration: 0s;
+}
+
+::view-transition-old(page-loader) {
+  display: none;
+}
+
+::view-transition-new(page-loader) {
+  animation: none;
+}
+
+@keyframes page-progress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(.95); }
+}
+
+@keyframes page-timeout {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader {
+    animation: page-timeout 1ms 30s forwards;
+  }
+}
+
 /* Cross-Page Navigation Transitions */
 @view-transition {
   navigation: auto;

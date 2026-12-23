@@ -79,11 +79,7 @@ function renderSignedOut(cloudEnabled) {
     pBtn.classList.remove("is-loading");
     pBtn.removeAttribute("aria-busy");
   }
-  if (!cloudEnabled) {
-    setMsg("Run `npm run dev` (or configure NEON_AUTH_URL) to enable sign-in.", "info");
-  } else {
-    setMsg("");
-  }
+  setMsg("");
 }
 
 async function init() {

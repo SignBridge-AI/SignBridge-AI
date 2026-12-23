@@ -11,6 +11,82 @@ import {
   signOutUser,
 } from "./auth.js";
 
+function initPageLoader() {
+  const bar = document.querySelector(".page-loader");
+  if (!bar) return;
+  let completion;
+  let outgoing = false;
+
+  // Carry the outgoing animation's position into the next document before paint.
+  window.addEventListener("pagehide", () => {
+    if (!outgoing) return;
+    const progress = bar.getAnimations?.().find(a => a.animationName === "page-progress");
+    try {
+      sessionStorage.setItem("sb-loader", JSON.stringify([Date.now(), progress?.currentTime || 0]));
+    } catch { /* Storage may be disabled. */ }
+  });
+
+  function reset() {
+    outgoing = false;
+    if (completion) {
+      completion.onfinish = null;
+      completion.cancel();
+      completion = null;
+    }
+    bar.hidden = true;
+  }
+  function finish() {
+    if (bar.hidden || outgoing) return;
+    if (!bar.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      reset();
+      return;
+    }
+    const style = getComputedStyle(bar);
+    if (style.opacity === "0") return reset();
+    completion = bar.animate([
+      { transform: style.transform, opacity: 1, easing: "cubic-bezier(.25,0,.35,1)" },
+      { transform: "scaleX(1)", opacity: 1, offset: 0.75 },
+      { transform: "scaleX(1)", opacity: 0 },
+    ], { duration: 260, fill: "forwards" });
+    completion.onfinish = reset;
+  }
+
+  if (document.readyState === "complete") finish();
+  else window.addEventListener("load", finish, { once: true });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    try { sessionStorage.removeItem("sb-loader"); } catch {}
+    reset();
+  });
+
+  function start(url) {
+    if (url.origin !== location.origin ||
+        (url.pathname === location.pathname && url.search === location.search)) return;
+    reset();
+    outgoing = true;
+    bar.style.removeProperty("--loader-delay");
+    bar.hidden = false;
+  }
+  if (window.navigation) {
+    window.navigation.addEventListener("navigate", event => {
+      if (event.defaultPrevented || event.destination.sameDocument ||
+          event.hashChange || event.downloadRequest != null) return;
+      start(new URL(event.destination.url));
+    });
+    window.navigation.addEventListener("navigateerror", reset);
+    return;
+  }
+  window.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a[href]");
+    if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+    start(new URL(link.href, location.href));
+  });
+}
+
+initPageLoader();
+
 const menuBtn = document.getElementById("mobileMenuBtn");
 const drawer = document.getElementById("mobileNavDrawer");
 const backdrop = document.getElementById("mobileNavBackdrop");
@@ -376,11 +452,7 @@ function ensureAuthDialog() {
       pBtn.removeAttribute("aria-busy");
     }
     if (googleLabel) googleLabel.textContent = "Google";
-    if (!navAuthState.cloudEnabled) {
-      setMsg("Run `npm run dev` (or configure NEON_AUTH_URL) to enable sign-in.", "info");
-    } else {
-      setMsg("");
-    }
+    setMsg("");
   };
 
   closeBtn.addEventListener("click", () => dialog.close());
