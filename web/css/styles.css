@@ -4838,7 +4838,7 @@ html.is-admin-cached #adminPanel {
   font-weight: 600;
   color: var(--text-secondary);
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 4px;
   transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
   white-space: nowrap;
 }
@@ -5477,7 +5477,7 @@ html.is-admin-cached #adminPanel {
 /* Shared shape for native buttons and links styled as controls. */
 .vis-dropdown .dropdown-trigger,
 body :is(button, .btn, .dev-link-btn, .dev-icon-btn, .footer-social-btn,
-  .legal-switch-link, .nav-link,
+  .nav-link,
   input[type="submit"], input[type="button"], input[type="reset"]):not(:where(.dropdown-option, .mobile-nav-link)) {
   border-radius: 9999px;
 }

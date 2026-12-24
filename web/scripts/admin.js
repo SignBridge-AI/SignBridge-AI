@@ -320,7 +320,6 @@ const PROVIDER_LABELS = {
   google: "Google",
   microsoft: "Microsoft",
   github: "GitHub",
-  credential: "Email",
 };
 
 function createProviderBadge(rawProvider) {
@@ -403,7 +402,9 @@ function buildAdminUserRow(u) {
   emailSpan.textContent = u.email || u.userId;
   meta.append(emailSpan);
 
-  const providers = Array.isArray(u.providers) ? u.providers.filter(Boolean) : [];
+  const providers = Array.isArray(u.providers)
+    ? u.providers.filter(provider => Object.hasOwn(PROVIDER_LABELS, provider))
+    : [];
   if (providers.length > 0) {
     const providerGroup = document.createElement("span");
     providerGroup.className = "admin-provider-group";
@@ -525,7 +526,8 @@ function renderUsersList() {
           (Array.isArray(u.providers) &&
             u.providers.some((p) => {
               const key = String(p || "").toLowerCase();
-              const label = (PROVIDER_LABELS[key] || key).toLowerCase();
+              if (!Object.hasOwn(PROVIDER_LABELS, key)) return false;
+              const label = PROVIDER_LABELS[key].toLowerCase();
               return key.includes(q) || label.includes(q);
             }))
       )

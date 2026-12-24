@@ -191,48 +191,6 @@ export async function getJwtToken(forceRefresh = false) {
   return inFlightTokenPromise;
 }
 
-export async function signInWithEmail(email, password) {
-  const data = await authFetch("/sign-in/email", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
-  cachedSession = null;
-  cachedToken = null;
-  const session = await getSession(true);
-  const user = session?.user || data?.user || null;
-  if (user && !cachedSession) {
-    cachedSession = { user };
-  }
-  saveUserHint(user);
-  notifyAuthChange({ user });
-  return { session: cachedSession, user };
-}
-
-export async function signUpWithEmail(name, email, password) {
-  const data = await authFetch("/sign-up/email", {
-    method: "POST",
-    body: JSON.stringify({ name, email, password }),
-  });
-  cachedSession = null;
-  cachedToken = null;
-  const session = await getSession(true);
-  const user = session?.user || (data?.token && data?.user ? data.user : null);
-
-  if (user) {
-    if (!cachedSession) cachedSession = { user };
-    saveUserHint(user);
-    notifyAuthChange({ user });
-    return { session: cachedSession, user, verificationRequired: false };
-  }
-
-  return {
-    session: null,
-    user: null,
-    verificationRequired: Boolean(data?.user),
-    email: data?.user?.email || email,
-  };
-}
-
 export function prepareProviderConnections(google, microsoft, github) {
   for (const [button, origin] of [
     [google, "https://accounts.google.com"],
@@ -251,7 +209,7 @@ export function prepareProviderConnections(google, microsoft, github) {
   }
 }
 
-export async function signInWithSocial(provider, callbackURL = window.location.href) {
+async function signInWithSocial(provider, callbackURL = window.location.href) {
   const data = await authFetch("/sign-in/social", {
     method: "POST",
     body: JSON.stringify({
