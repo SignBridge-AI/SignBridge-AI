@@ -2185,9 +2185,6 @@ select:focus,
 }
 
 .footer-social-btn:hover {
-  background: var(--primary-soft);
-  border-color: #bfdbfe;
-  color: var(--primary);
   transform: translateY(-1px);
 }
 
@@ -2682,7 +2679,30 @@ select:focus,
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  color: var(--text-secondary);
+}
+
+:is(.footer-social-btn, .dev-icon-btn)[href^="https://github.com/"] {
+  --social-color: #181717;
+}
+
+:is(.footer-social-btn, .dev-icon-btn)[href^="https://www.linkedin.com/"] {
+  --social-color: #0a66c2;
+}
+
+:is(.footer-social-btn, .dev-icon-btn)[href^="mailto:"] {
+  --social-color: #ea4335;
+}
+
+a:is(.footer-social-btn, .dev-icon-btn, .dev-link-btn) {
+  color: var(--social-color, var(--primary));
+  background: color-mix(in srgb, currentColor 5%, white);
+  border-color: color-mix(in srgb, currentColor 18%, white);
+}
+
+a:is(.footer-social-btn, .dev-icon-btn, .dev-link-btn):is(:hover, :focus-visible) {
+  color: var(--social-color, var(--primary));
+  background: color-mix(in srgb, currentColor 10%, white);
+  border-color: color-mix(in srgb, currentColor 40%, white);
 }
 
 .skill-chips {
