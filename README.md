@@ -1,21 +1,52 @@
-# SignBridge AI
+<h1 align="center">SignBridge AI</h1>
 
-Real-time hand gesture, Indian Sign Language (1–9, A–Z), and facial emotion recognition running directly in the browser with MediaPipe (`@mediapipe/tasks-vision`).
+<p align="center">
+  Turn familiar hand gestures into readable messages using your webcam.
+</p>
 
-## Features
-- **Gestures Mode:** 50 unique hand gestures (`Hello`, `Namaste`, `ThankYou`, `Yes`, `Bad`, `No`, `OK`, `Peace`, `ILoveYou`, `Water`, `Eat`, `Heart`, `Point`, `Four`, `CallMe`, `Promise`, `Later`, `Together`, `Help`, `Great`, `Victory`, `Strong`, `Perfect`, `Same`, `Dislike`, `Chill`, `LoveAll`, `Swear`, `Deal`, `Approve`, `Look`, `Hydrate`, `Wait`, `Grateful`, `Quiet`, `Tasty`, `Meal`, `Cancel`, `Cheers`, `Happy`, `Friend`, `Trust`, `Secret`, `CallBack`, `Answer`, `Decline`, `Focus`, `Safe`, `Pause`, `Respect`) plus custom browser-uploaded reference gestures (`localStorage`).
-- **ISL (1–9, A–Z) Mode:** 35-class 2-hand combined landmark MLP classifier (`isl_landmarks_weights.json`).
-- **Emotion Detection:** Facial emotion classification (`angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise`) via MediaPipe `FaceLandmarker` blendshapes.
+<p align="center">
+  <a href="https://signbridgeai.varshaa.tech/detect"><strong>Try live detection</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://signbridgeai.varshaa.tech/signs">Browse the sign library</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/chinni-d/SignBridge-AI/issues">Report an issue</a>
+</p>
 
-## Structure
-- `web/index.html` — Landing page overview and quick launch
-- `web/detect.html` — Live webcam detection (`scripts/app.js`)
-- `web/signs.html` — Sign & gesture reference gallery (`scripts/signs.js`)
-- `web/scripts/` — Client-side ES modules (`app.js`, `signs.js`, `hand-features.js`, `nav.js`)
-- `web/css/` — Stylesheets (`styles.css`)
-- `web/assets/` — Reference hand photos (`gestures/`, `isl_signs/`) and app icons (`favicons/`)
-- `web/models/` — Landmark classification models and templates (`gestures.json`, `isl_landmarks_weights.json`)
-- `vercel.json` — Root Vercel deployment configuration serving `web/`
+SignBridge AI is a browser-based communication tool for Deaf, hard-of-hearing, and nonspeaking people. **You choose the gesture and what it means.** When the camera recognizes your hand pose, the app displays your chosen words so someone unfamiliar with the gesture can read them.
 
-## Run Locally
-Serve the project with any static server (e.g. VS Code Live Server or `npx serve web`) and open `web/index.html`.
+[![SignBridge AI homepage with a preview of the gesture library, including Hello, Namaste, and ThankYou](web/assets/og-image.png)](https://signbridgeai.varshaa.tech/)
+
+## Build a private gesture library
+
+A hand signal that makes sense to your family may be unfamiliar to a new classmate or coworker. You can save that signal with a short label and use it in conversations without adding it to the public library.
+
+1. **Sign in** with Google, Microsoft, or GitHub and open [Sign Reference](https://signbridgeai.varshaa.tech/signs).
+2. **Name your gesture** and upload a clear photo of the hand pose.
+3. **Keep it private** by selecting **Private (Only Me)**, then choose **Add Gesture**.
+4. **Choose your library.** Select **Custom (Private)** for your own gestures or **Both (Private + Public)** to include community gestures.
+5. **Try it on camera.** Open [Live Detection](https://signbridgeai.varshaa.tech/detect), choose **Gestures**, and select **Start Camera**.
+
+Sharing is optional. Gestures submitted to the public library appear there only after approval.
+
+## Try it without an account
+
+- **Gesture recognition** — Pick a gesture from the reference library, hold the pose in view, and watch for its label.
+- **Indian Sign Language (ISL)** — Practice fingerspelling A–Z and signing numbers 1–9.
+- **Text to speech** — Spell a message, edit it on screen, and select **Speak** to read it aloud.
+- **Facial expressions** — Explore how the app classifies visible expressions in real time.
+
+## How it works
+
+[MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) tracks hand landmarks in each webcam frame. SignBridge AI uses the relative positions of those points to match gestures against the selected library. A separate classifier recognizes ISL letters and numbers.
+
+**Live video stays in your browser.** When you save a custom gesture, the app uploads the reference photo, label, and hand measurements to your account. Neon Auth handles sign-in, Postgres stores gesture records, and object storage holds the reference images.
+
+Recognition works best with good lighting and both hands fully visible for two-handed signs. The app recognizes individual poses and symbols. It cannot translate a full sign language conversation or determine how someone feels.
+
+## Feedback
+
+Found a gesture that is hard to recognize? [Open an issue](https://github.com/chinni-d/SignBridge-AI/issues) with the detection mode, browser, expected label, and result. Leave private photos and account details out of public reports.
+
+---
+
+[Privacy Policy](https://signbridgeai.varshaa.tech/privacy) · [Terms of Service](https://signbridgeai.varshaa.tech/terms)
