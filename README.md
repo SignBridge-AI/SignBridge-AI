@@ -14,7 +14,7 @@
 
 SignBridge AI is a browser-based communication tool for Deaf, hard-of-hearing, and nonspeaking people. **You choose the gesture and what it means.** When the camera recognizes your hand pose, the app displays your chosen words so someone unfamiliar with the gesture can read them.
 
-[![SignBridge AI homepage with a preview of the gesture library, including Hello, Namaste, and ThankYou](web/assets/og-image.png)](https://signbridgeai.varshaa.tech/)
+[![SignBridge AI homepage showing live detection controls and six examples from the gesture library](docs/hero.png)](https://signbridgeai.varshaa.tech/)
 
 ## Build a private gesture library
 
